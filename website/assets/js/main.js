@@ -30,7 +30,9 @@
     if (img.dataset.img) {
       const w = Number(img.dataset.w || 900);
       img.src = photo(img.dataset.img, w);
-      img.srcset = `${photo(img.dataset.img, Math.round(w / 2))} ${Math.round(w / 2)}w, ${photo(img.dataset.img, w)} ${w}w, ${photo(img.dataset.img, w * 2)} ${w * 2}w`;
+      const own = img.src.startsWith(location.origin) && /\/lab\/.+\.webp$/.test(img.src);
+      if (own) img.srcset = `${img.src.replace(".webp", "-640.webp")} 640w, ${img.src} 1200w`;
+      else img.srcset = `${photo(img.dataset.img, Math.round(w / 2))} ${Math.round(w / 2)}w, ${photo(img.dataset.img, w)} ${w}w, ${photo(img.dataset.img, w * 2)} ${w * 2}w`;
       img.sizes = img.dataset.sizes || "(max-width: 640px) 100vw, 50vw";
     }
   }
@@ -49,6 +51,39 @@
 
   const yr = $("[data-year]");
   if (yr) yr.textContent = new Date().getFullYear();
+
+  /* ---------- Quote list: kept in this browser, shared by every page ---------- */
+  // Saved as [{ n: name, q: quantity }]; older visits saved plain names, which still load.
+  const Q = (window.TRIUMPH_QUOTE = {
+    all() {
+      try {
+        return JSON.parse(localStorage.getItem("triumph-basket") || "[]")
+          .map((x) => (typeof x === "string" ? { n: x, q: "" } : x))
+          .filter((x) => x && x.n);
+      } catch (e) {
+        return [];
+      }
+    },
+    save(list) {
+      try {
+        localStorage.setItem("triumph-basket", JSON.stringify(list));
+      } catch (e) {}
+      Q.badge();
+    },
+    names: () => Q.all().map((x) => x.n),
+    setNames(names) {
+      const old = Q.all();
+      Q.save(names.map((n) => old.find((x) => x.n === n) || { n, q: "" }));
+    },
+    badge() {
+      const c = Q.all().length;
+      $$("[data-quote-count]").forEach((b) => {
+        b.hidden = !c;
+        b.textContent = c;
+      });
+    },
+  });
+  Q.badge();
 
   /* ---------- Contact details from config ---------- */
   const ct = C.contact || {};
@@ -101,6 +136,7 @@
       ppe: "Helmets, boots, gloves, coveralls and fall protection for every worker.",
       electrical: "Cables, motors, switchgear and industrial lighting.",
       tools: "Hand and power tools, welding supplies, abrasives and lifting gear.",
+      laboratory: "Glassware, reagents, balances, fume hoods and safety gear for testing laboratories.",
       general: "Office, cleaning, packaging and building materials in one order.",
     };
     cards.innerHTML = CAT.categories
@@ -207,7 +243,8 @@
       ["mining", "Open-pit mining"], ["drums", "Lubricant drums ready for dispatch"], ["sugar", "Sugar cane harvest"],
       ["engineer", "Engineer on site"], ["refinery", "Refinery at dusk"], ["bearings", "Bearings and mechanical spares"],
       ["cement", "Cement plant"], ["helmet", "Safety first"], ["tanks", "Storage tanks"], ["warehouse", "Warehouse stock"],
-      ["mechanic", "Maintenance crew"], ["truck", "Delivery to site"],
+      ["labCorridor", "Testing laboratory"], ["labGlass", "Laboratory glassware"], ["labReagents", "Laboratory reagents"],
+      ["mechanic", "Maintenance crew"], ["containers", "Containers at the port"], ["labInstrument", "Laboratory instrument"], ["truck", "Delivery to site"],
     ].filter(([k]) => C.img[k]);
     photos.innerHTML = PICS.map(
       ([k, cap], i) => `<button class="photo reveal" style="--d:${i % 4}" data-zoom="${k}" data-cap="${esc(cap)}" aria-label="View photo: ${esc(cap)}">
@@ -274,28 +311,69 @@
   /* ---------- Quote form: categories + basket from the Products page ---------- */
   const checks = $("[data-cat-checks]");
   // The category boxes are written in the HTML (not here) so Netlify Forms sees the field and keeps it.
-  let basket = [];
-  try {
-    basket = JSON.parse(localStorage.getItem("triumph-basket") || "[]");
-  } catch (e) {}
-  const note = $("[data-basket-note]");
+  const form = $("form[name=quote]");
+  const listEl = $("[data-quote-list]");
   const field = $("[data-basket-field]");
-  if (note && field && basket.length) {
-    note.classList.add("show");
-    note.innerHTML = `<b>${basket.length} product range${basket.length > 1 ? "s" : ""} from the catalogue:</b> ${basket.map(esc).join(", ")}`;
-    field.value = basket.join("; ");
-    const cats = new Set(basket.map((n) => (CAT.items.find((x) => x.n === n) || {}).c));
-    $$("input[name=categories]", checks).forEach((i) => {
-      const c = CAT.categories.find((x) => x.name === i.value);
-      if (c && cats.has(c.id)) i.checked = true;
+  if (form && listEl && field) {
+    const itemsBox = $("#q-items");
+    const lines = () => Q.all().map((x) => (x.q ? `${x.n}: ${x.q}` : x.n));
+    const sync = () => {
+      const has = Q.all().length > 0;
+      field.value = lines().join("; ");
+      // With products already listed, the free-text box is only for extra details.
+      itemsBox.required = !has;
+      $("[data-items-label]").textContent = has ? "Specifications or anything else (optional)" : "Items, quantities and specifications";
+    };
+    const draw = () => {
+      const list = Q.all();
+      listEl.hidden = !list.length;
+      listEl.innerHTML = list.length
+        ? `<b class="qlist-title">Your quote list</b>` +
+          list
+            .map(
+              (x, i) => `<div class="qrow"><span>${esc(x.n)}</span>
+                <input aria-label="Quantity of ${esc(x.n)}" placeholder="Quantity" maxlength="40" value="${esc(x.q || "")}" data-q="${i}"/>
+                <button type="button" aria-label="Remove ${esc(x.n)}" data-rm="${i}">×</button></div>`,
+            )
+            .join("") +
+          `<a class="qlist-more" href="/products.html">Add more products</a>`
+        : "";
+      sync();
+    };
+    const tick = (names) =>
+      $$("input[name=categories]", checks).forEach((i) => {
+        if (names.includes(i.value)) i.checked = true;
+      });
+    listEl.addEventListener("input", (e) => {
+      const l = Q.all();
+      const row = l[e.target.dataset.q];
+      if (!row) return;
+      row.q = e.target.value.trim();
+      Q.save(l);
+      sync();
+    });
+    listEl.addEventListener("keydown", (e) => e.key === "Enter" && e.preventDefault());
+    listEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-rm]");
+      if (!b) return;
+      Q.save(Q.all().filter((_, i) => i !== Number(b.dataset.rm)));
+      draw();
+    });
+    draw();
+    tick(Q.all().map((x) => (CAT.categories.find((c) => c.id === (CAT.items.find((y) => y.n === x.n) || {}).c) || {}).name));
+    // Coming from the Laboratories page: set the form up for a laboratory request.
+    if (new URLSearchParams(location.search).get("for") === "laboratory") {
+      tick(["Laboratory supplies"]);
+      $("#q-industry").value = "Laboratory & testing";
+      itemsBox.placeholder = "e.g. gold, copper and silver tests, about 40 samples a day, room of 8 × 10 m in Geita. Tell us what you already have.";
+      form.scrollIntoView({ block: "start" });
+    }
+    form.addEventListener("submit", () => {
+      try {
+        localStorage.removeItem("triumph-basket");
+      } catch (e) {}
     });
   }
-  const form = $("form[name=quote]");
-  if (form) form.addEventListener("submit", () => {
-    try {
-      localStorage.removeItem("triumph-basket");
-    } catch (e) {}
-  });
 
   /* ---------- Images ---------- */
   $$("img[data-img], .ph img").forEach(wireImg);

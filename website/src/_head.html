@@ -9,7 +9,10 @@
   <meta property="og:title" content="{{OGTITLE}}" />
   <meta property="og:description" content="{{DESC}}" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/assets/img/og.png" />
+  <meta property="og:image" content="{{URL}}/assets/img/og.png" />
+  <meta property="og:url" content="{{URL}}{{PATH}}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="{{URL}}{{PATH}}" />
   <link rel="icon" href="/assets/img/triumph-mark.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/img/triumph-mark.png" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -38,9 +41,10 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "TRIUMPH General Suppliers Ltd",
-      "description": "Industrial and general supply company in Tanzania: chemicals, oils and lubricants, mechanical spares, PPE, electrical and general supplies.",
+      "description": "Industrial and general supply company in Tanzania: chemicals, oils and lubricants, mechanical spares, PPE, electrical, laboratory and general supplies.",
       "areaServed": "Tanzania",
-      "logo": "/assets/img/triumph-logo.svg"
+      "url": "{{URL}}/",
+      "logo": "{{URL}}/assets/img/triumph-logo.svg"
     }
   </script>
 </head>

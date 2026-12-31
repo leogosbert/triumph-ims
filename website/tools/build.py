@@ -17,21 +17,25 @@ SRC = ROOT / "src"
 
 SITE = "TRIUMPH General Suppliers Ltd"
 
-# Main menu, in order: (page, label).
+# The site's own address. When the domain changes, change it here and run the build:
+# it goes into the sitemap, robots.txt, and the link previews on WhatsApp and Google.
+URL = "https://triumph-suppliers.netlify.app"
+
+# Main menu, in order: (page, label). The gallery is reached from the home page and the footer.
 NAV = [
     ("index", "Home"),
     ("about", "About"),
     ("products", "Products"),
+    ("laboratories", "Laboratories"),
     ("industries", "Industries"),
     ("services", "Services"),
-    ("gallery", "Gallery"),
     ("contact", "Contact"),
 ]
 
 PAGES = {
     "index": {
         "title": f"{SITE} | Industrial supply in Tanzania",
-        "desc": "TRIUMPH General Suppliers Ltd supplies industrial chemicals, oils and lubricants, mechanical spares, PPE and general supplies to mining, sugar, oil & gas, cement and manufacturing companies in Tanzania.",
+        "desc": "TRIUMPH General Suppliers Ltd supplies industrial chemicals, oils and lubricants, mechanical spares, PPE, laboratory and general supplies to mining, sugar, oil & gas, cement and manufacturing companies in Tanzania.",
         "scenes": True,
     },
     "about": {
@@ -46,7 +50,7 @@ PAGES = {
     },
     "products": {
         "title": f"Products | {SITE}",
-        "desc": "Browse TRIUMPH's product ranges: industrial chemicals, oils and lubricants, mechanical spares, PPE, electrical, tools and general supplies. Add what you need and request one quote.",
+        "desc": "Browse TRIUMPH's product ranges: industrial chemicals, oils and lubricants, mechanical spares, PPE, electrical, tools, laboratory and general supplies. Add what you need and request one quote.",
         "hero": {
             "kicker": "Products",
             "h1": 'Everything your plant runs on, <span class="grad-text">in one place</span>',
@@ -54,6 +58,17 @@ PAGES = {
             "img": "shelves",
         },
         "scripts": ["/assets/js/products.js"],
+    },
+    "laboratories": {
+        "title": f"Laboratory design and supply | {SITE}",
+        "desc": "TRIUMPH plans and supplies small commercial and mine-site laboratories in Tanzania: room layout, equipment, glassware, acids and reagents, fume and waste protection.",
+        "hero": {
+            "kicker": "Laboratories",
+            "h1": 'A working laboratory, <span class="grad-text">planned and supplied</span>',
+            "lead": "For miners, processing plants and testing businesses: the room layout, the equipment, the glassware and the chemicals, from one supply partner.",
+            "img": "labCorridor",
+        },
+        "scripts": ["/assets/js/lab.js"],
     },
     "industries": {
         "title": f"Industries | {SITE}",
@@ -78,11 +93,11 @@ PAGES = {
     },
     "gallery": {
         "title": f"Gallery | {SITE}",
-        "desc": "Videos and photos of the industries, sites and supplies TRIUMPH General Suppliers Ltd works with in Tanzania.",
+        "desc": "Videos and photos of the industries TRIUMPH General Suppliers Ltd supplies in Tanzania.",
         "hero": {
             "kicker": "Gallery",
             "h1": 'Supply, <span class="grad-text">at work</span>',
-            "lead": "Videos and photos from the mines, plants and warehouses our supplies go to.",
+            "lead": "A look at the industries we supply: mines, plants, warehouses and laboratories.",
             "img": "refinery",
         },
     },
@@ -151,9 +166,11 @@ def build(page):
     head = (SRC / "_head.html").read_text()
     head = head.replace("{{TITLE}}", escape(spec["title"], quote=False))
     head = head.replace("{{DESC}}", escape(spec["desc"]))
+    head = head.replace("{{URL}}", URL).replace("{{PATH}}", href(page))
     head = head.replace("{{OGTITLE}}", escape(spec["title"].split(" | ")[0] if page != "index" else SITE))
     header = (SRC / "_header.html").read_text()
     header = header.replace("{{NAV}}", nav(page, " " * 8)).replace("{{MNAV}}", nav(page, " " * 4))
+    footer_tabs = {"index": "home", "products": "products", "laboratories": "labs", "contact": "quote"}.get(page)
     body = (SRC / "pages" / f"{page}.html").read_text()
     if "{{hero}}" in body:
         body = body.replace("{{hero}}", hero(page))
@@ -163,6 +180,8 @@ def build(page):
     if "{{" in body:
         raise SystemExit(f"{page}: unfilled placeholder")
     footer = (SRC / "_footer.html").read_text()
+    if footer_tabs:
+        footer = footer.replace(f'data-tab="{footer_tabs}"', f'data-tab="{footer_tabs}" aria-current="page"')
     scripts = "\n".join(f'  <script src="{s}"></script>' for s in SCRIPTS + spec.get("scripts", []))
     if spec.get("scenes"):
         scripts += '\n  <script type="module" src="/assets/js/scenes.js"></script>'
@@ -173,7 +192,17 @@ def build(page):
     return html
 
 
+def sitemap():
+    pages = [p for p in PAGES if p not in ("thanks", "404")]
+    rows = "\n".join(f"  <url><loc>{URL}{href(p)}</loc></url>" for p in pages)
+    (ROOT / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
+    )
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
+
+
 if __name__ == "__main__":
+    sitemap()
     for p in PAGES:
         build(p)
         print("built", f"{p}.html")

@@ -12,15 +12,8 @@
   const countEl = $("[data-basket-count]");
   const catName = Object.fromEntries(CAT.categories.map((c) => [c.id, c]));
 
-  let basket = [];
-  try {
-    basket = JSON.parse(localStorage.getItem("triumph-basket") || "[]");
-  } catch (e) {}
-  const save = () => {
-    try {
-      localStorage.setItem("triumph-basket", JSON.stringify(basket));
-    } catch (e) {}
-  };
+  let basket = window.TRIUMPH_QUOTE.names();
+  const save = () => window.TRIUMPH_QUOTE.setNames(basket);
 
   let cat = (location.hash || "").slice(1);
   if (!catName[cat]) cat = "";
@@ -127,6 +120,8 @@
   });
   addEventListener("resize", () => placePill(true));
 
+  const asked = new URLSearchParams(location.search).get("q");
+  if (asked) search.value = asked.slice(0, 80);
   render();
   updateBasket();
   requestAnimationFrame(() => placePill(true));

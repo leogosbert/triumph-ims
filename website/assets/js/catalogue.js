@@ -7,6 +7,7 @@ window.TRIUMPH_CATALOGUE = {
     { id: "ppe", name: "Safety & PPE", icon: "helmet", img: "ppe" },
     { id: "electrical", name: "Electrical", icon: "bolt", img: "gears" },
     { id: "tools", name: "Tools & consumables", icon: "wrench", img: "spares" },
+    { id: "laboratory", name: "Laboratory supplies", icon: "scale", img: "labGlass" },
     { id: "general", name: "General supplies", icon: "box", img: "shelves" },
   ],
   items: [
@@ -49,6 +50,15 @@ window.TRIUMPH_CATALOGUE = {
     { c: "tools", n: "Welding supplies", d: "Electrodes, wire, gas fittings and welding machines.", img: "mechanic" },
     { c: "tools", n: "Cutting & grinding discs", d: "Cutting discs, flap discs and abrasives.", img: "spares" },
     { c: "tools", n: "Lifting equipment", d: "Chain blocks, slings, shackles and jacks.", img: "warehouse" },
+
+    { c: "laboratory", n: "Laboratory glassware", d: "Beakers, flasks, burettes, pipettes, funnels and volumetric ware.", img: "labGlass" },
+    { c: "laboratory", n: "Acids & analytical reagents", d: "Laboratory-grade acids, salts, indicators and calibration standards.", img: "labReagents" },
+    { c: "laboratory", n: "Balances & instruments", d: "Analytical and top-pan balances, pH and conductivity meters, AAS and other instruments.", img: "labInstrument" },
+    { c: "laboratory", n: "Fume hoods & extraction", d: "Fume cupboards, ducting, fans and scrubbers for acid work.", img: "labCorridor" },
+    { c: "laboratory", n: "Heating & drying", d: "Hot plates, water baths, drying ovens and furnaces.", img: "labInstrument" },
+    { c: "laboratory", n: "Sample preparation", d: "Jaw crushers, pulverisers, sieves, splitters and sample bags.", img: "labCorridor" },
+    { c: "laboratory", n: "Laboratory safety", d: "Lab coats, acid gloves, goggles, eyewash, spill kits and safety showers.", img: "labGoggles" },
+    { c: "laboratory", n: "Benches & storage", d: "Acid-resistant benches, sinks, chemical and gas cylinder storage.", img: "labDrawings" },
 
     { c: "general", n: "Office & stationery", d: "Paper, printer consumables and office supplies.", img: "shelves" },
     { c: "general", n: "Cleaning & hygiene", d: "Cleaning materials, sanitary items and waste bins.", img: "containers" },

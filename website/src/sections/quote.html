@@ -26,7 +26,7 @@
             <div class="field"><label for="q-phone">Phone</label><input id="q-phone" type="tel" name="phone" autocomplete="tel" placeholder="+255 ..." /></div>
             <div class="field"><label for="q-industry">Industry</label>
               <select id="q-industry" name="industry">
-                <option>Mining</option><option>Sugar processing</option><option>Oil &amp; gas</option><option>Cement</option><option>Manufacturing</option><option>Construction</option><option>Energy &amp; utilities</option><option>Agriculture</option><option>Other</option>
+                <option>Mining</option><option>Sugar processing</option><option>Oil &amp; gas</option><option>Cement</option><option>Manufacturing</option><option>Construction</option><option>Energy &amp; utilities</option><option>Agriculture</option><option>Laboratory &amp; testing</option><option>Other</option>
               </select>
             </div>
             <div class="field"><label for="q-currency">Quote currency</label>
@@ -34,13 +34,13 @@
             </div>
             <fieldset class="field full">
               <legend>What do you need?</legend>
-              <div class="checks" data-cat-checks><label><input type="checkbox" name="categories" value="Industrial chemicals" /><span>Industrial chemicals</span></label><label><input type="checkbox" name="categories" value="Oils &amp; lubricants" /><span>Oils &amp; lubricants</span></label><label><input type="checkbox" name="categories" value="Mechanical spares" /><span>Mechanical spares</span></label><label><input type="checkbox" name="categories" value="Safety &amp; PPE" /><span>Safety &amp; PPE</span></label><label><input type="checkbox" name="categories" value="Electrical" /><span>Electrical</span></label><label><input type="checkbox" name="categories" value="Tools &amp; consumables" /><span>Tools &amp; consumables</span></label><label><input type="checkbox" name="categories" value="General supplies" /><span>General supplies</span></label></div>
+              <div class="checks" data-cat-checks><label><input type="checkbox" name="categories" value="Industrial chemicals" /><span>Industrial chemicals</span></label><label><input type="checkbox" name="categories" value="Oils &amp; lubricants" /><span>Oils &amp; lubricants</span></label><label><input type="checkbox" name="categories" value="Mechanical spares" /><span>Mechanical spares</span></label><label><input type="checkbox" name="categories" value="Safety &amp; PPE" /><span>Safety &amp; PPE</span></label><label><input type="checkbox" name="categories" value="Electrical" /><span>Electrical</span></label><label><input type="checkbox" name="categories" value="Tools &amp; consumables" /><span>Tools &amp; consumables</span></label><label><input type="checkbox" name="categories" value="Laboratory supplies" /><span>Laboratory supplies</span></label><label><input type="checkbox" name="categories" value="General supplies" /><span>General supplies</span></label></div>
             </fieldset>
             <div class="field full">
-              <div class="basket-note" data-basket-note></div>
+              <div class="qlist" data-quote-list hidden></div>
               <input type="hidden" name="selected_products" data-basket-field />
             </div>
-            <div class="field full"><label for="q-items">Items, quantities and specifications</label><textarea id="q-items" name="items" required placeholder="e.g. 20 × 208 L drums hydraulic oil ISO VG 46; 50 pairs safety boots size 42"></textarea></div>
+            <div class="field full"><label for="q-items" data-items-label>Items, quantities and specifications</label><textarea id="q-items" name="items" required placeholder="e.g. 20 × 208 L drums hydraulic oil ISO VG 46; 50 pairs safety boots size 42"></textarea></div>
             <div class="field"><label for="q-site">Delivery site</label><input id="q-site" name="delivery_site" placeholder="Town or site name" /></div>
             <div class="field"><label for="q-date">Needed by</label><input id="q-date" type="date" name="needed_by" /></div>
             <div class="field full"><label for="q-file">Attach a list or requisition (optional)</label><input id="q-file" type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png" /></div>

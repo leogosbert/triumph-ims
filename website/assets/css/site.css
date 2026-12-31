@@ -3726,3 +3726,617 @@ body { -webkit-tap-highlight-color: transparent; overflow-wrap: break-word; }
 @media (max-width: 760px), (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: max(16px, 1em) !important; }
 }
+
+/* ---------- Upgrade, Dec 2026: laboratories, quote list, product finder, phone tab bar ---------- */
+
+.supply .ph {
+  height: 170px;
+}
+
+.q-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--brand);
+  background: #fff;
+}
+
+.q-count[hidden] {
+  display: none;
+}
+
+/* Find box in the home banner */
+.find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  margin-top: 22px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  background: rgba(5, 13, 34, 0.45);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.find:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--cyan);
+}
+
+.find svg {
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--cyan);
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  background: none;
+  font: inherit;
+}
+
+.find input::placeholder {
+  color: rgba(226, 236, 250, 0.72);
+}
+
+.find button {
+  height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 600 0.95rem var(--head);
+  color: var(--brand);
+  background: #fff;
+}
+
+/* Laboratories on the home page */
+.labs-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.labs-split h2 {
+  color: #fff;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+}
+
+.labs-photos {
+  position: relative;
+  padding: 0 0 44px 0;
+}
+
+.labs-photos .ph {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  aspect-ratio: 4 / 3;
+}
+
+.labs-photos .ph:nth-child(2) {
+  position: absolute;
+  right: -18px;
+  bottom: 0;
+  width: 42%;
+  box-shadow: 0 0 0 6px var(--night), var(--shadow-lg);
+}
+
+.tick-list {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.tick-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.tick-list svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--cyan);
+}
+
+/* Walk through a laboratory */
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.lab-stage {
+  padding: clamp(6px, 2vw, 26px);
+  border-radius: var(--r-lg);
+  background: radial-gradient(circle at 50% 40%, #16386f, var(--night) 78%);
+  box-shadow: inset 0 0 0 1px var(--glass-line), var(--shadow-lg);
+}
+
+.lab-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.room {
+  cursor: pointer;
+  opacity: 0.62;
+  transition: opacity 0.35s;
+}
+
+.room .floor {
+  transition: fill 0.35s;
+}
+
+.room:hover {
+  opacity: 0.85;
+}
+
+.room.on {
+  opacity: 1;
+}
+
+.room.on .floor {
+  fill: #2f7be8;
+}
+
+.pin {
+  cursor: pointer;
+}
+
+.pin circle {
+  fill: #0b1c3f;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2;
+  transition: fill 0.3s;
+}
+
+.pin text {
+  fill: #fff;
+  font: 700 18px var(--head);
+  text-anchor: middle;
+}
+
+.pin.on circle {
+  fill: #fff;
+  stroke: var(--cyan);
+  stroke-width: 4;
+}
+
+.pin.on text {
+  fill: var(--brand);
+}
+
+.way {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+.sample {
+  fill: var(--gold);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.lab-side {
+  display: grid;
+  gap: 14px;
+}
+
+.lab-rooms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lab-rooms .sim-route {
+  padding: 9px 10px;
+  font: 500 0.86rem var(--body, inherit);
+}
+
+.lab-rooms .sim-route b {
+  color: var(--cyan);
+}
+
+.lab-info {
+  padding: 22px;
+}
+
+.lab-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.lab-info h3 svg {
+  width: 24px;
+  color: var(--cyan);
+}
+
+.lab-info ul {
+  margin: 8px 0 18px;
+  padding-left: 18px;
+}
+
+.lab-info li::marker {
+  color: var(--cyan);
+}
+
+.lab-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lab + .sim-note {
+  margin-top: 18px;
+}
+
+/* Laboratory row that closes the services grid */
+.service-wide {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.service-wide .ico {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.service-wide h3,
+.service-wide p {
+  margin: 0;
+}
+
+.service-wide .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--brand-2);
+}
+
+.service-wide .more svg {
+  width: 18px;
+}
+
+.service-wide:hover .more {
+  color: #fff;
+}
+
+/* Quote list with quantities, on the contact form */
+.qlist {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(56, 189, 248, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.qlist[hidden] {
+  display: none;
+}
+
+.qlist-title {
+  color: #fff;
+}
+
+.qrow {
+  display: grid;
+  grid-template-columns: 1fr 120px 40px;
+  gap: 8px;
+  align-items: center;
+}
+
+.qrow input {
+  padding: 9px 12px;
+}
+
+.qrow button {
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1.3rem;
+  color: #e2ecfa;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.qlist-more {
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .labs-split,
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .labs-photos .ph:nth-child(2) {
+    right: 12px;
+  }
+
+  .lab-rooms {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .lab-rooms {
+    display: flex;
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--gut, 0px));
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .lab-rooms .sim-route {
+    flex: none;
+  }
+
+  .service-wide {
+    flex-wrap: wrap;
+  }
+
+  .service-wide .more {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Supply cards become short rows, so the whole range fits in about two screens. */
+  [data-supply-cards] {
+    gap: 12px;
+  }
+
+  [data-supply-cards] .supply:not(.supply-cta) {
+    flex-direction: row;
+    border-radius: 20px;
+  }
+
+  [data-supply-cards] .supply:not(.supply-cta) .ph {
+    width: 104px;
+    height: auto;
+  }
+
+  [data-supply-cards] .supply .tag {
+    left: 12px;
+    top: 12px;
+    width: 42px;
+    height: 42px;
+  }
+
+  [data-supply-cards] .supply:not(.supply-cta) .supply-body {
+    padding: 14px 16px;
+  }
+
+  [data-supply-cards] .supply:not(.supply-cta) p {
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  [data-supply-cards] .supply:not(.supply-cta) .ticks {
+    display: none;
+  }
+
+  /* The products page fits two items across. */
+  .cat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .item .ph {
+    height: 110px;
+  }
+
+  .item-body {
+    padding: 12px;
+  }
+
+  .item h3 {
+    font-size: 0.98rem;
+  }
+
+  .item p {
+    font-size: 0.84rem;
+  }
+
+  .hero-side {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .chip-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .chip-stat b {
+    font-size: 0.92rem;
+  }
+
+  .chip-stat small,
+  .chip-stat .ico {
+    display: none;
+  }
+
+  .qrow {
+    grid-template-columns: 1fr 96px 40px;
+  }
+
+  .tabbar {
+    position: fixed;
+    z-index: 84;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(5, 13, 34, 0.94);
+    box-shadow: 0 -1px 0 var(--glass-line), 0 -14px 30px -16px rgba(0, 0, 0, 0.7);
+  }
+
+  .tabbar a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 0;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: rgba(226, 236, 250, 0.78);
+  }
+
+  .tabbar svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .tabbar a[aria-current="page"] {
+    color: var(--cyan);
+  }
+
+  .tabbar .q-count {
+    position: absolute;
+    top: 1px;
+    left: calc(50% + 7px);
+    color: #fff;
+    background: var(--brand-2);
+  }
+
+  .footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .fab-wa {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .fab-top {
+    bottom: calc(144px + env(safe-area-inset-bottom));
+  }
+
+  .no-wa .fab-top {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .basket,
+  .no-wa .basket {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* The open menu covers the page, tab bar included. */
+  .menu-open .tabbar {
+    display: none;
+  }
+}
+
+@media print {
+  .tabbar {
+    display: none;
+  }
+}
+
+/* ---------- Upgrade: repairs ---------- */
+
+/* An icon given only a width was 150px tall, which left empty space in the cards. */
+.more svg,
+.find svg,
+.lab-info h3 svg {
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Lighter heading colours where the text sits on a photo or a dark section. */
+.page-hero .grad-text,
+.dark .grad-text,
+.cta-card .grad-text {
+  background-image: linear-gradient(120deg, #7dd3fc, #a5c8ff 60%, #c7d2fe);
+}
+
+/* The moving strip faded to white at both ends on a dark band. */
+.marquee {
+  position: relative;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12%;
+  background: linear-gradient(90deg, var(--night), transparent);
+  pointer-events: none;
+}
+
+.marquee::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.supply-cta {
+  grid-column: auto;
+}
+
+@media (min-width: 641px) and (max-width: 1080px) {
+  .supply-cta {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1080px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones show the quote count on the tab bar, so the floating list bar is for larger screens. */
+@media (max-width: 640px) {
+  .basket {
+    display: none;
+  }
+}

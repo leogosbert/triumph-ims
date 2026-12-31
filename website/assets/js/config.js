@@ -51,6 +51,12 @@ window.TRIUMPH = {
 
   /* Photos used across the site (the key is used in the HTML as data-img="key"). */
   img: {
+    labCorridor: "/assets/img/lab/corridor.webp",
+    labInstrument: "/assets/img/lab/instrument.webp",
+    labReagents: "/assets/img/lab/reagents.webp",
+    labGlass: "/assets/img/lab/glassware.webp",
+    labDrawings: "/assets/img/lab/drawings.webp",
+    labGoggles: "/assets/img/lab/goggles.webp",
     drums: "https://images.pexels.com/photos/38150961/pexels-photo-38150961.jpeg",
     drumsBlue: "https://images.pexels.com/photos/615670/pexels-photo-615670.jpeg",
     chemicals: "https://images.pexels.com/photos/2786527/pexels-photo-2786527.jpeg",

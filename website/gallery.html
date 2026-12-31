@@ -4,12 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Gallery | TRIUMPH General Suppliers Ltd</title>
-  <meta name="description" content="Videos and photos of the industries, sites and supplies TRIUMPH General Suppliers Ltd works with in Tanzania." />
+  <meta name="description" content="Videos and photos of the industries TRIUMPH General Suppliers Ltd supplies in Tanzania." />
   <meta name="theme-color" content="#050d22" />
   <meta property="og:title" content="Gallery" />
-  <meta property="og:description" content="Videos and photos of the industries, sites and supplies TRIUMPH General Suppliers Ltd works with in Tanzania." />
+  <meta property="og:description" content="Videos and photos of the industries TRIUMPH General Suppliers Ltd supplies in Tanzania." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/assets/img/og.png" />
+  <meta property="og:image" content="https://triumph-suppliers.netlify.app/assets/img/og.png" />
+  <meta property="og:url" content="https://triumph-suppliers.netlify.app/gallery.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://triumph-suppliers.netlify.app/gallery.html" />
   <link rel="icon" href="/assets/img/triumph-mark.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/img/triumph-mark.png" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -32,15 +35,16 @@
       } catch (e) {}
     })(document.documentElement);
   </script>
-  <link rel="stylesheet" href="/assets/css/site.css?v=3212fa2c" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=2446ed3b" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "TRIUMPH General Suppliers Ltd",
-      "description": "Industrial and general supply company in Tanzania: chemicals, oils and lubricants, mechanical spares, PPE, electrical and general supplies.",
+      "description": "Industrial and general supply company in Tanzania: chemicals, oils and lubricants, mechanical spares, PPE, electrical, laboratory and general supplies.",
       "areaServed": "Tanzania",
-      "logo": "/assets/img/triumph-logo.svg"
+      "url": "https://triumph-suppliers.netlify.app/",
+      "logo": "https://triumph-suppliers.netlify.app/assets/img/triumph-logo.svg"
     }
   </script>
 </head>
@@ -80,12 +84,12 @@
         <a href="/">Home</a>
         <a href="/about.html">About</a>
         <a href="/products.html">Products</a>
+        <a href="/laboratories.html">Laboratories</a>
         <a href="/industries.html">Industries</a>
         <a href="/services.html">Services</a>
-        <a href="/gallery.html" aria-current="page">Gallery</a>
         <a href="/contact.html">Contact</a>
       </nav>
-      <a class="btn btn-primary btn-sm header-cta magnetic" href="/contact.html">Request a quote <svg><use href="#i-arrow" /></svg></a>
+      <a class="btn btn-primary btn-sm header-cta magnetic" href="/contact.html">Request a quote <b class="q-count" data-quote-count hidden>0</b><svg><use href="#i-arrow" /></svg></a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -94,9 +98,9 @@
     <a href="/">Home</a>
     <a href="/about.html">About</a>
     <a href="/products.html">Products</a>
+    <a href="/laboratories.html">Laboratories</a>
     <a href="/industries.html">Industries</a>
     <a href="/services.html">Services</a>
-    <a href="/gallery.html" aria-current="page">Gallery</a>
     <a href="/contact.html">Contact</a>
     <a class="btn btn-primary" href="/contact.html">Request a quote</a>
   </nav>
@@ -108,15 +112,15 @@
         <nav class="crumbs reveal" aria-label="Breadcrumb"><a href="/">Home</a><span aria-current="page">Gallery</span></nav>
         <span class="kicker reveal" style="--d: 1">Gallery</span>
         <h1 class="reveal" style="--d: 2">Supply, <span class="grad-text">at work</span></h1>
-        <p class="reveal" style="--d: 3">Videos and photos from the mines, plants and warehouses our supplies go to.</p>
+        <p class="reveal" style="--d: 3">A look at the industries we supply: mines, plants, warehouses and laboratories.</p>
       </div>
     </section>
     <!-- GALLERY / VIDEOS -->
     <section class="section dark" id="gallery">
       <div class="wrap">
         <div class="section-head">
-          <span class="kicker reveal">See us at work</span>
-          <h2 class="reveal" style="--d: 1">Where our supplies <span class="grad-text">go to work</span></h2>
+          <span class="kicker reveal">In pictures</span>
+          <h2 class="reveal" style="--d: 1">The industries <span class="grad-text">we supply</span></h2>
           <p class="reveal" style="--d: 2">Tap a video to watch it full screen.</p>
         </div>
         <div class="reel" data-reel></div>
@@ -127,7 +131,7 @@
       <div class="wrap">
         <div class="section-head">
           <span class="kicker reveal">Photos</span>
-          <h2 class="reveal" style="--d: 1">Sites, stock and <span class="grad-text">the people behind them</span></h2>
+          <h2 class="reveal" style="--d: 1">Mines, plants, stock and <span class="grad-text">laboratories</span></h2>
           <p class="reveal" style="--d: 2">Tap a photo to see it larger.</p>
         </div>
         <div class="photos" data-photos></div>
@@ -174,13 +178,15 @@
             <li><a href="/products.html#lubricants">Oils &amp; lubricants</a></li>
             <li><a href="/products.html#spares">Mechanical spares</a></li>
             <li><a href="/products.html#ppe">Safety &amp; PPE</a></li>
-            <li><a href="/products.html#electrical">Electrical</a></li>
+            <li><a href="/products.html#laboratory">Laboratory supplies</a></li>
+            <li><a href="/products.html">All products</a></li>
           </ul>
         </div>
         <div>
           <h4>Company</h4>
           <ul>
             <li><a href="/about.html">About us</a></li>
+            <li><a href="/laboratories.html">Laboratories</a></li>
             <li><a href="/industries.html">Industries</a></li>
             <li><a href="/services.html">Services</a></li>
             <li><a href="/gallery.html">Gallery</a></li>
@@ -197,10 +203,18 @@
       <div class="footer-big" aria-hidden="true">TRIUMPH</div>
       <div class="footer-bottom">
         <span>© <span data-year>2026</span> TRIUMPH General Suppliers Ltd. All rights reserved.</span>
-        <span>Photos and videos: Pexels (stand-in footage)</span>
+        <span>Pictures: Pexels and Unsplash, for illustration</span>
       </div>
     </div>
   </footer>
+
+  <!-- Phones: the four places people go most, within thumb reach. -->
+  <nav class="tabbar" aria-label="Quick menu">
+    <a data-tab="home" href="/"><svg><use href="#i-home" /></svg>Home</a>
+    <a data-tab="products" href="/products.html"><svg><use href="#i-box" /></svg>Products</a>
+    <a data-tab="labs" href="/laboratories.html"><svg><use href="#i-flask" /></svg>Labs</a>
+    <a data-tab="quote" href="/contact.html"><svg><use href="#i-clipboard" /></svg>Quote<b class="q-count" data-quote-count hidden>0</b></a>
+  </nav>
 
   <a class="fab fab-wa" data-wa href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" hidden><svg><use href="#i-whatsapp" /></svg></a>
   <button class="fab fab-top" aria-label="Back to top">
@@ -214,9 +228,9 @@
     <figure hidden><img alt="" /><figcaption></figcaption></figure>
   </div>
 
-  <script src="/assets/js/icons.js?v=efcbccad"></script>
-  <script src="/assets/js/config.js?v=535e8577"></script>
-  <script src="/assets/js/catalogue.js?v=8146436a"></script>
-  <script src="/assets/js/main.js?v=a7767299"></script>
+  <script src="/assets/js/icons.js?v=77295d3c"></script>
+  <script src="/assets/js/config.js?v=691035f6"></script>
+  <script src="/assets/js/catalogue.js?v=32f2b8d1"></script>
+  <script src="/assets/js/main.js?v=21aaa003"></script>
 </body>
 </html>

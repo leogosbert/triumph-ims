@@ -4,12 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>TRIUMPH General Suppliers Ltd | Industrial supply in Tanzania</title>
-  <meta name="description" content="TRIUMPH General Suppliers Ltd supplies industrial chemicals, oils and lubricants, mechanical spares, PPE and general supplies to mining, sugar, oil &amp; gas, cement and manufacturing companies in Tanzania." />
+  <meta name="description" content="TRIUMPH General Suppliers Ltd supplies industrial chemicals, oils and lubricants, mechanical spares, PPE, laboratory and general supplies to mining, sugar, oil &amp; gas, cement and manufacturing companies in Tanzania." />
   <meta name="theme-color" content="#050d22" />
   <meta property="og:title" content="TRIUMPH General Suppliers Ltd" />
-  <meta property="og:description" content="TRIUMPH General Suppliers Ltd supplies industrial chemicals, oils and lubricants, mechanical spares, PPE and general supplies to mining, sugar, oil &amp; gas, cement and manufacturing companies in Tanzania." />
+  <meta property="og:description" content="TRIUMPH General Suppliers Ltd supplies industrial chemicals, oils and lubricants, mechanical spares, PPE, laboratory and general supplies to mining, sugar, oil &amp; gas, cement and manufacturing companies in Tanzania." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/assets/img/og.png" />
+  <meta property="og:image" content="https://triumph-suppliers.netlify.app/assets/img/og.png" />
+  <meta property="og:url" content="https://triumph-suppliers.netlify.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://triumph-suppliers.netlify.app/" />
   <link rel="icon" href="/assets/img/triumph-mark.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/img/triumph-mark.png" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -32,15 +35,16 @@
       } catch (e) {}
     })(document.documentElement);
   </script>
-  <link rel="stylesheet" href="/assets/css/site.css?v=3212fa2c" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=2446ed3b" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "TRIUMPH General Suppliers Ltd",
-      "description": "Industrial and general supply company in Tanzania: chemicals, oils and lubricants, mechanical spares, PPE, electrical and general supplies.",
+      "description": "Industrial and general supply company in Tanzania: chemicals, oils and lubricants, mechanical spares, PPE, electrical, laboratory and general supplies.",
       "areaServed": "Tanzania",
-      "logo": "/assets/img/triumph-logo.svg"
+      "url": "https://triumph-suppliers.netlify.app/",
+      "logo": "https://triumph-suppliers.netlify.app/assets/img/triumph-logo.svg"
     }
   </script>
 </head>
@@ -80,12 +84,12 @@
         <a href="/" aria-current="page">Home</a>
         <a href="/about.html">About</a>
         <a href="/products.html">Products</a>
+        <a href="/laboratories.html">Laboratories</a>
         <a href="/industries.html">Industries</a>
         <a href="/services.html">Services</a>
-        <a href="/gallery.html">Gallery</a>
         <a href="/contact.html">Contact</a>
       </nav>
-      <a class="btn btn-primary btn-sm header-cta magnetic" href="/contact.html">Request a quote <svg><use href="#i-arrow" /></svg></a>
+      <a class="btn btn-primary btn-sm header-cta magnetic" href="/contact.html">Request a quote <b class="q-count" data-quote-count hidden>0</b><svg><use href="#i-arrow" /></svg></a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -94,9 +98,9 @@
     <a href="/" aria-current="page">Home</a>
     <a href="/about.html">About</a>
     <a href="/products.html">Products</a>
+    <a href="/laboratories.html">Laboratories</a>
     <a href="/industries.html">Industries</a>
     <a href="/services.html">Services</a>
-    <a href="/gallery.html">Gallery</a>
     <a href="/contact.html">Contact</a>
     <a class="btn btn-primary" href="/contact.html">Request a quote</a>
   </nav>
@@ -120,18 +124,24 @@
             <span class="line"><span class="shine" style="--i: 1">industry moving.</span></span>
           </h1>
           <p class="hero-lead reveal" style="--d: 6">
-            Chemicals, oils and lubricants, mechanical spares, PPE and general supplies for mining, sugar, oil &amp; gas,
+            Chemicals, oils and lubricants, mechanical spares, PPE, laboratory and general supplies for mining, sugar, oil &amp; gas,
             cement and manufacturing. Sourced right, checked, and delivered on time to your site.
           </p>
           <div class="hero-ctas reveal" style="--d: 8">
             <a class="btn btn-primary magnetic" href="/contact.html">Request a quote <svg><use href="#i-arrow" /></svg></a>
             <a class="btn btn-glass magnetic" href="/products.html">Browse products</a>
           </div>
+          <form class="find reveal" style="--d: 9" action="/products.html" role="search">
+            <label class="sr-only" for="find-q">What are you looking for?</label>
+            <svg aria-hidden="true"><use href="#i-search" /></svg>
+            <input id="find-q" type="search" name="q" placeholder="Find bearings, acid, gloves..." autocomplete="off" />
+            <button type="submit">Find</button>
+          </form>
         </div>
         <div class="hero-side">
           <div class="glass-card chip-stat reveal right" style="--d: 9">
             <span class="ico"><svg><use href="#i-layers" /></svg></span>
-            <div><b><span data-count="7">7</span> supply lines</b><small>One partner, one order</small></div>
+            <div><b><span data-count="8">8</span> supply lines</b><small>One partner, one order</small></div>
           </div>
           <div class="glass-card chip-stat reveal right" style="--d: 10">
             <span class="ico"><svg><use href="#i-factory" /></svg></span>
@@ -157,13 +167,52 @@
       <div class="wrap">
         <div class="section-head center">
           <span class="kicker reveal">What we supply</span>
-          <h2 class="reveal" style="--d: 1">Seven supply lines, <span class="grad-text">one trusted partner</span></h2>
+          <h2 class="reveal" style="--d: 1">Eight supply lines, <span class="grad-text">one trusted partner</span></h2>
           <p class="reveal" style="--d: 2">From a single drum of hydraulic oil to a full year of plant consumables, we source, check and deliver.</p>
         </div>
         <div class="cards" data-supply-cards></div>
         <p style="text-align: center; margin-top: 36px" class="reveal">
           <a class="btn btn-ghost magnetic" href="/products.html">See the full product list <svg><use href="#i-arrow" /></svg></a>
         </p>
+      </div>
+    </section>
+    <!-- LABORATORIES: a door to the laboratories page -->
+    <section class="section dark" id="labs">
+      <div class="wrap labs-split">
+        <div class="labs-photos reveal left">
+          <div class="ph"><img data-img="labCorridor" data-w="1200" data-sizes="(max-width: 1080px) 100vw, 50vw" alt="Laboratory with benches and instruments on both sides" loading="lazy" /></div>
+          <div class="ph"><img data-img="labGlass" data-w="700" data-sizes="(max-width: 640px) 45vw, 25vw" alt="Laboratory beakers and flasks" loading="lazy" /></div>
+        </div>
+        <div>
+          <span class="kicker reveal">New: laboratories</span>
+          <h2 class="reveal" style="--d: 1">Need to test your ore? <span class="grad-text">We plan and supply the lab.</span></h2>
+          <p class="reveal" style="--d: 2">For small-scale miners, processing plants and testing businesses. One partner for the room layout, the equipment, the glassware and the chemicals.</p>
+          <ul class="tick-list reveal" style="--d: 3">
+            <li><svg><use href="#i-check" /></svg>Room layout that keeps dust, acid and people apart</li>
+            <li><svg><use href="#i-check" /></svg>Equipment list matched to your tests and budget</li>
+            <li><svg><use href="#i-check" /></svg>Acids, reagents and glassware, first fill and refills</li>
+          </ul>
+          <div class="hero-ctas reveal" style="--d: 4">
+            <a class="btn btn-primary magnetic" href="/laboratories.html">Walk through a laboratory <svg><use href="#i-arrow" /></svg></a>
+            <a class="btn btn-glass magnetic" href="/products.html#laboratory">Laboratory supplies</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- PROCESS -->
+    <section class="section tint" id="process">
+      <div class="wrap">
+        <div class="section-head center">
+          <span class="kicker reveal">How we work</span>
+          <h2 class="reveal" style="--d: 1">Five clear steps from <span class="grad-text">request to delivery</span></h2>
+        </div>
+        <div class="steps" data-steps>
+          <div class="step"><span class="dot"><svg><use href="#i-clipboard" /></svg></span><h3>Request</h3><p>Send your list, specification or drawing.</p></div>
+          <div class="step"><span class="dot"><svg><use href="#i-coins" /></svg></span><h3>Quote</h3><p>A clear quote in TZS or USD with lead times.</p></div>
+          <div class="step"><span class="dot"><svg><use href="#i-search" /></svg></span><h3>Source</h3><p>We buy from trusted makers and distributors.</p></div>
+          <div class="step"><span class="dot"><svg><use href="#i-shield" /></svg></span><h3>Check</h3><p>Every item is checked against your order.</p></div>
+          <div class="step"><span class="dot"><svg><use href="#i-truck" /></svg></span><h3>Deliver</h3><p>Delivered to site with delivery note and invoice.</p></div>
+        </div>
       </div>
     </section>
     <!-- EXPLORE: a door to each page -->
@@ -189,7 +238,7 @@
           </a>
           <a class="go tilt reveal" style="--d: 3" href="/gallery.html">
             <div class="ph"><img data-img="refinery" data-w="800" data-sizes="(max-width: 640px) 100vw, 50vw" alt="" loading="lazy" /></div>
-            <span class="go-body"><small>Gallery</small><b>Videos and photos of supply at work</b><span class="more">Watch the reel <svg><use href="#i-arrow" /></svg></span></span>
+            <span class="go-body"><small>Gallery</small><b>Videos and photos of the industries we supply</b><span class="more">Watch the reel <svg><use href="#i-arrow" /></svg></span></span>
           </a>
         </div>
       </div>
@@ -235,13 +284,15 @@
             <li><a href="/products.html#lubricants">Oils &amp; lubricants</a></li>
             <li><a href="/products.html#spares">Mechanical spares</a></li>
             <li><a href="/products.html#ppe">Safety &amp; PPE</a></li>
-            <li><a href="/products.html#electrical">Electrical</a></li>
+            <li><a href="/products.html#laboratory">Laboratory supplies</a></li>
+            <li><a href="/products.html">All products</a></li>
           </ul>
         </div>
         <div>
           <h4>Company</h4>
           <ul>
             <li><a href="/about.html">About us</a></li>
+            <li><a href="/laboratories.html">Laboratories</a></li>
             <li><a href="/industries.html">Industries</a></li>
             <li><a href="/services.html">Services</a></li>
             <li><a href="/gallery.html">Gallery</a></li>
@@ -258,10 +309,18 @@
       <div class="footer-big" aria-hidden="true">TRIUMPH</div>
       <div class="footer-bottom">
         <span>© <span data-year>2026</span> TRIUMPH General Suppliers Ltd. All rights reserved.</span>
-        <span>Photos and videos: Pexels (stand-in footage)</span>
+        <span>Pictures: Pexels and Unsplash, for illustration</span>
       </div>
     </div>
   </footer>
+
+  <!-- Phones: the four places people go most, within thumb reach. -->
+  <nav class="tabbar" aria-label="Quick menu">
+    <a data-tab="home" aria-current="page" href="/"><svg><use href="#i-home" /></svg>Home</a>
+    <a data-tab="products" href="/products.html"><svg><use href="#i-box" /></svg>Products</a>
+    <a data-tab="labs" href="/laboratories.html"><svg><use href="#i-flask" /></svg>Labs</a>
+    <a data-tab="quote" href="/contact.html"><svg><use href="#i-clipboard" /></svg>Quote<b class="q-count" data-quote-count hidden>0</b></a>
+  </nav>
 
   <a class="fab fab-wa" data-wa href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" hidden><svg><use href="#i-whatsapp" /></svg></a>
   <button class="fab fab-top" aria-label="Back to top">
@@ -275,10 +334,10 @@
     <figure hidden><img alt="" /><figcaption></figcaption></figure>
   </div>
 
-  <script src="/assets/js/icons.js?v=efcbccad"></script>
-  <script src="/assets/js/config.js?v=535e8577"></script>
-  <script src="/assets/js/catalogue.js?v=8146436a"></script>
-  <script src="/assets/js/main.js?v=a7767299"></script>
+  <script src="/assets/js/icons.js?v=77295d3c"></script>
+  <script src="/assets/js/config.js?v=691035f6"></script>
+  <script src="/assets/js/catalogue.js?v=32f2b8d1"></script>
+  <script src="/assets/js/main.js?v=21aaa003"></script>
   <script type="module" src="/assets/js/scenes.js?v=778888c3"></script>
 </body>
 </html>

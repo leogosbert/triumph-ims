@@ -62,22 +62,38 @@ grant execute on all functions in schema tests to authenticated, anon, service_r
 select tests.check((select default_level = 'small' and status = 'live' and module = 'Finance' and route = '/getting-paid/reminders'
                      from public.features where key = 'auto_reminders'), 'auto_reminders feature: small level, live, Finance');
 
+-- The story is told around 10 November; its dates move with today's date (Dar es Salaam), so the test passes on any day.
+select (t.d - 70)::text as d0901,
+       (t.d - 40)::text as d1001,
+       (t.d - 21)::text as d1020,
+       (t.d - 20)::text as d1021,
+       (t.d - 9)::text as d1101,
+       (t.d - 8)::text as d1102,
+       (t.d + 0)::text as d1110,
+       (t.d + 1)::text as d1111,
+       (t.d + 2)::text as d1112,
+       (t.d + 3)::text as d1113,
+       (t.d + 5)::text as d1115,
+       (t.d + 7)::text as d1117,
+       (t.d + 10)::text as d1120
+  from (select (now() at time zone 'Africa/Dar_es_Salaam')::date as d) t \gset
+
 select tests.login('fin.rm@g.test'); set role authenticated;
 -- 3 days before
-select tests.inv(:'co', :'c1', '2026-10-20', '2026-11-13') as before3 \gset
+select tests.inv(:'co', :'c1', :'d1020', :'d1113') as before3 \gset
 -- due today
-select tests.inv(:'co', :'c1', '2026-10-20', '2026-11-10') as dueday \gset
+select tests.inv(:'co', :'c1', :'d1020', :'d1110') as dueday \gset
 -- 8 days late: the 7-day step, one day late
-select tests.inv(:'co', :'c1', '2026-10-01', '2026-11-02') as late8 \gset
+select tests.inv(:'co', :'c1', :'d1001', :'d1102') as late8 \gset
 -- 20 days late: no step within 2 days
-select tests.inv(:'co', :'c1', '2026-09-01', '2026-10-21') as late20 \gset
+select tests.inv(:'co', :'c1', :'d0901', :'d1021') as late20 \gset
 -- issued after its 3-days-before date
-select tests.inv(:'co', :'c1', '2026-11-10', '2026-11-12') as fresh \gset
-select tests.inv(:'co', :'c2', '2026-10-20', '2026-11-10') as nocontact \gset
-select tests.inv(:'co', :'c3', '2026-10-20', '2026-11-10') as optout \gset
-select tests.inv(:'co', :'c1', '2026-10-20', '2026-11-10') as switched \gset
-select tests.inv(:'co', :'c1', '2026-10-20', '2026-11-10') as promised \gset
-select public.log_followup(null, :'promised', 'call', 'Will pay on the 15th', '2026-11-15');
+select tests.inv(:'co', :'c1', :'d1110', :'d1112') as fresh \gset
+select tests.inv(:'co', :'c2', :'d1020', :'d1110') as nocontact \gset
+select tests.inv(:'co', :'c3', :'d1020', :'d1110') as optout \gset
+select tests.inv(:'co', :'c1', :'d1020', :'d1110') as switched \gset
+select tests.inv(:'co', :'c1', :'d1020', :'d1110') as promised \gset
+select public.log_followup(null, :'promised', 'call', 'Will pay on the 15th', :'d1115');
 reset role;
 
 -- ---- 1. Settings and switches ----------------------------------------------------------------------------
@@ -101,7 +117,7 @@ select tests.blocked(format('select public.reminder_set_client(%L, false, null)'
 reset role;
 
 set role service_role;
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-10 09:30+03')) = 0, 'nothing is sent before management switches reminders on');
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1110' || ' 09:30+03')::timestamptz)) = 0, 'nothing is sent before management switches reminders on');
 reset role;
 
 select tests.login('boss.rm@g.test'); set role authenticated;
@@ -119,9 +135,9 @@ select tests.blocked('select public.reminder_claim(10, now())', 'only the server
 select tests.blocked(format('select public.reminder_mark(%L, true, null, null, null)', gen_random_uuid()), 'only the server marks them sent');
 reset role;
 set role service_role;
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-10 07:30+03')) = 0, 'nothing before the company''s hour (09:00)');
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-10 20:30+03')) = 0, 'nothing in the evening');
-select public.reminder_claim(50, '2026-11-10 09:30+03') as jobs \gset
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1110' || ' 07:30+03')::timestamptz)) = 0, 'nothing before the company''s hour (09:00)');
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1110' || ' 20:30+03')::timestamptz)) = 0, 'nothing in the evening');
+select public.reminder_claim(50, (:'d1110' || ' 09:30+03')::timestamptz) as jobs \gset
 reset role;
 select tests.check(jsonb_array_length(:'jobs'::jsonb) = 6, '6 reminders: 3 invoices by email and SMS');
 select tests.check((select array_agg(distinct (j -> 'invoice' ->> 'id')::uuid order by (j -> 'invoice' ->> 'id')::uuid)
@@ -146,7 +162,7 @@ select tests.check(not exists (select 1 from public.reminder_log where invoice_i
   'not reminded: opted-out client, "do not remind", promised payment, no step today, issued after the step');
 
 set role service_role;
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-10 10:00+03')) = 0, 'nobody is reminded twice for the same step');
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1110' || ' 10:00+03')::timestamptz)) = 0, 'nobody is reminded twice for the same step');
 select (j ->> 'id')::uuid as ok_id from jsonb_array_elements(:'jobs'::jsonb) j where j ->> 'channel' = 'email' limit 1 \gset
 select (j ->> 'id')::uuid as bad_id from jsonb_array_elements(:'jobs'::jsonb) j where j ->> 'channel' = 'sms' limit 1 \gset
 select public.reminder_mark(:'ok_id', true, 're_123', null, 'Dear Neema, ...');
@@ -154,8 +170,8 @@ select public.reminder_mark(:'bad_id', false, null, 'Beem: insufficient balance'
 select tests.check((select status = 'sent' and sent_at is not null and provider_id = 're_123' and body = 'Dear Neema, ...' from public.reminder_log where id = :'ok_id')
                    and (select status = 'failed' and error like 'Beem%' from public.reminder_log where id = :'bad_id'),
   'the log keeps what was sent, and why one failed');
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-10 09:50+03')) = 0, 'unanswered and failed ones wait 30 minutes...');
-select public.reminder_claim(50, '2026-11-10 10:15+03') as again \gset
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1110' || ' 09:50+03')::timestamptz)) = 0, 'unanswered and failed ones wait 30 minutes...');
+select public.reminder_claim(50, (:'d1110' || ' 10:15+03')::timestamptz) as again \gset
 select tests.check(jsonb_array_length(:'again'::jsonb) = 5
                    and exists (select 1 from jsonb_array_elements(:'again'::jsonb) j where (j ->> 'id')::uuid = :'bad_id'::uuid)
                    and (select attempts from public.reminder_log where id = :'bad_id') = 2
@@ -163,16 +179,16 @@ select tests.check(jsonb_array_length(:'again'::jsonb) = 5
   '...then the 4 never answered and the failed one are offered again (second attempt), never the sent one');
 select public.reminder_mark(:'bad_id', false, null, 'still failing', null);
 update public.reminder_log set attempts = 3 where id = :'bad_id';
-select tests.check(not exists (select 1 from jsonb_array_elements(public.reminder_claim(50, '2026-11-10 12:00+03')) j where (j ->> 'id')::uuid = :'bad_id'::uuid),
+select tests.check(not exists (select 1 from jsonb_array_elements(public.reminder_claim(50, (:'d1110' || ' 12:00+03')::timestamptz)) j where (j ->> 'id')::uuid = :'bad_id'::uuid),
   'three tries at most');
 reset role;
 
 -- A payment stops the next reminders.
 select tests.login('fin.rm@g.test'); set role authenticated;
-select public.record_payment(:'before3', '2026-11-11', 100000, 'bank_transfer', 'CRDB 77', null, null);
+select public.record_payment(:'before3', :'d1111', 100000, 'bank_transfer', 'CRDB 77', null, null);
 reset role;
 set role service_role;
-select tests.check(not exists (select 1 from jsonb_array_elements(public.reminder_claim(50, '2026-11-13 09:30+03')) j
+select tests.check(not exists (select 1 from jsonb_array_elements(public.reminder_claim(50, (:'d1113' || ' 09:30+03')::timestamptz)) j
                                 where (j -> 'invoice' ->> 'id')::uuid = :'before3'::uuid),
   'a paid invoice is not reminded on its due day');
 reset role;
@@ -201,21 +217,21 @@ select tests.login('boss.rm@g.test'); set role authenticated;
 select public.set_company_feature(:'co', 'auto_reminders', false);
 reset role;
 select tests.login('fin.rm@g.test'); set role authenticated;
-select tests.inv(:'co', :'c1', '2026-11-01', '2026-11-20') as later \gset
+select tests.inv(:'co', :'c1', :'d1101', :'d1120') as later \gset
 reset role;
 set role service_role;
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-17 09:30+03')) = 0, 'feature off: nothing is sent');
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1117' || ' 09:30+03')::timestamptz)) = 0, 'feature off: nothing is sent');
 reset role;
 select tests.login('boss.rm@g.test'); set role authenticated;
 select public.set_company_feature(:'co', 'auto_reminders', null);
 reset role;
 update public.companies set is_demo = true, demo_expires_at = now() + interval '1 day' where id = :'co';
 set role service_role;
-select tests.check(jsonb_array_length(public.reminder_claim(50, '2026-11-17 09:30+03')) = 0, 'demo companies never send reminders');
+select tests.check(jsonb_array_length(public.reminder_claim(50, (:'d1117' || ' 09:30+03')::timestamptz)) = 0, 'demo companies never send reminders');
 reset role;
 update public.companies set is_demo = false, demo_expires_at = null where id = :'co';
 set role service_role;
-select public.reminder_claim(50, '2026-11-17 09:30+03') as back \gset
+select public.reminder_claim(50, (:'d1117' || ' 09:30+03')::timestamptz) as back \gset
 select tests.check((select count(*) from jsonb_array_elements(:'back'::jsonb) j where (j -> 'invoice' ->> 'id')::uuid = :'later'::uuid) = 2,
   'back on: the 3-days-before reminder of the new invoice goes');
 select tests.check(exists (select 1 from jsonb_array_elements(:'back'::jsonb) j where (j -> 'invoice' ->> 'id')::uuid = :'promised'::uuid and (j ->> 'step')::int = 7),

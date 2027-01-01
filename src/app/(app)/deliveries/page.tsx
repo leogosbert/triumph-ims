@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { Notice } from "@/components/Notice";
 import { getAppContext, noAccess } from "@/lib/context";
 import { formatDate } from "@/lib/format";
 import { readNotice, type SearchParams } from "@/lib/messages";
-import { LIST_LIMIT } from "@/lib/records";
+import { listLimit } from "@/lib/records";
 import { can, onlyRoles } from "@/lib/roles";
 import { StatusBadge, todayTz } from "@/lib/sales";
 import { DELIVERY_STATUS } from "@/lib/stock";
@@ -48,6 +49,7 @@ type Row = {
 export default async function DeliveriesPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0];
   const { supabase, company, roles } = await getAppContext();
@@ -66,7 +68,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: S
       nullsFirst: false,
     })
     .order("created_at", { ascending: false })
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (tab.statuses.length) q = q.in("status", tab.statuses);
   if (tab.key === "week") {
     const week = weekAhead(todayTz());
@@ -136,6 +138,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: S
           ))}
         </ul>
       )}
+      <ShowMore path="/deliveries" sp={sp} shown={rows.length} limit={limit} />
     </>
   );
 }

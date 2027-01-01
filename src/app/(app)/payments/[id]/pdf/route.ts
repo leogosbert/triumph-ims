@@ -21,6 +21,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     .eq("id", id)
     .maybeSingle();
   if (!p || p.voided_at) return new Response("Receipt not found.", { status: 404 });
+  // No money came in with a credit note, so it must never carry a receipt.
+  if (p.method === "credit_note") return new Response("This is a credit note, not a payment: there is no receipt for it.", { status: 404 });
 
   const [{ data: company }, { data: earlier }, { data: recorder }] = await Promise.all([
     supabase.from("companies").select("*").eq("id", p.company_id).single(),

@@ -137,7 +137,7 @@ reset role;
 select tests.login('f6@f.test'); set role authenticated;
 select public.create_invoice(:'cid', null, null, :'dn') as inv3 \gset
 select tests.check((select string_agg(trim_scale(quantity)::text || '@' || trim_scale(unit_price)::text, ',') from public.invoice_lines where invoice_id = :'inv3')
-                   = '4@1000000', 'invoice bills exactly what was delivered, at the quoted price');
+                   = '2@1000000', 'invoice bills what was delivered and not yet invoiced (2 of the 4 were on the first invoice), at the quoted price');
 select tests.check((select quotation_id from public.invoices where id = :'inv3') = :'q', 'delivery invoice is linked to the order');
 select tests.blocked(format('select public.create_invoice(%L, null, null, %L)', :'cid', :'dn'), 'a delivery is invoiced only once');
 reset role;
@@ -158,7 +158,7 @@ select tests.login('f6@f.test'); set role authenticated;
 select tests.blocked(format('insert into public.supplier_bills (company_id, supplier_id, po_id, subtotal) values (%L, %L, %L, 100)', :'cid', :'sup2', :'po'), 'bill PO must belong to the same supplier');
 select tests.blocked(format('insert into public.supplier_bills (company_id, supplier_id, subtotal) values (%L, %L, 0)', :'cid', :'sup'), 'bill needs an amount');
 insert into public.supplier_bills (company_id, supplier_id, po_id, supplier_invoice_no, currency, exchange_rate, subtotal, vat_amount, due_date)
-values (:'cid', :'sup', :'po', 'LI-9921', 'USD', 2600, 3050, 0, '2026-11-15') returning id as bill \gset
+values (:'cid', :'sup', :'po', 'LI-9921', 'USD', 2600, 3050, 0, current_date + 30) returning id as bill \gset
 select tests.check((select number || ':' || total from public.supplier_bills where id = :'bill') like 'BILL-____-0001:3050.00', 'bill gets a number and total');
 select public.pay_supplier_bill(:'bill', '2026-10-12', 1000, 'bank_transfer', 'TT 001', 2610, null) as spay \gset
 select tests.check((select status || ':' || amount_paid from public.supplier_bills where id = :'bill') = 'partly_paid:1000.00', 'part paid to supplier');

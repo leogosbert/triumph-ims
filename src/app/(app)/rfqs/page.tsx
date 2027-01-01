@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { Notice } from "@/components/Notice";
 import { getAppContext, noAccess } from "@/lib/context";
 import { formatDate } from "@/lib/format";
 import { readNotice, type SearchParams } from "@/lib/messages";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { RFQ_STATUS, StatusBadge, todayTz } from "@/lib/sales";
 import { BackLink } from "@/components/BackLink";
@@ -45,6 +46,7 @@ type Row = {
 export default async function RfqsPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0];
   const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
@@ -59,7 +61,7 @@ export default async function RfqsPage({ searchParams }: { searchParams: SearchP
     .eq("company_id", company.id)
     .order(sort.opt.col ?? "due_on", { ascending: sort.opt.col ? sort.ascending : true, nullsFirst: false })
     .order("created_at", { ascending: false })
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (tab.statuses.length) query = query.in("status", tab.statuses);
   if (tab.key === "overdue") query = query.lt("due_on", today);
   if (tab.key === "mine") query = query.eq("assigned_to", user.id);
@@ -128,7 +130,7 @@ export default async function RfqsPage({ searchParams }: { searchParams: SearchP
           })}
         </ul>
       )}
-      {(count ?? 0) > LIST_LIMIT && <p className="muted small">{tr("Showing the first")}{" "}{LIST_LIMIT}.</p>}
+      <ShowMore path="/rfqs" sp={sp} shown={rows.length} limit={limit} total={count ?? 0} />
     </>
   );
 }

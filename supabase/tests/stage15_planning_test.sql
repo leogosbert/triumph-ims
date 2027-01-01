@@ -108,7 +108,7 @@ insert into public.invoice_lines (company_id, invoice_id, description, quantity,
 select public.issue_invoice(:'inv');
 reset role;
 set ims.status_change = 'on';
-update public.invoices set due_date = current_date - 3 where id = :'inv';
+update public.invoices set issue_date = current_date - 20, due_date = current_date - 3 where id = :'inv';
 reset ims.status_change;
 select tests.login('f16@e.test'); set role authenticated;
 insert into public.supplier_bills (company_id, supplier_id, subtotal, due_date) values (:'cid', :'sup', 50000, current_date + 8) returning id as bill \gset

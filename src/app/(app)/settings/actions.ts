@@ -22,6 +22,7 @@ export async function updateCompany(form: FormData) {
   const accent = str(form, "accent_color");
 
   if (name.length < 2) redirect(withNotice(back, { error: "Please enter the company name." }));
+  if (second && second === base) redirect(withNotice(back, { error: "The second currency must be different from the main one." }));
   if (!CCY.test(base) || (second && !CCY.test(second)))
     redirect(withNotice(back, { error: "Currencies must be 3-letter codes, like TZS or USD." }));
   if (!HEX.test(primary) || !HEX.test(accent)) redirect(withNotice(back, { error: "Please pick valid colours." }));
@@ -109,8 +110,8 @@ export async function setLogo(path: string | null) {
     return { error: "That file does not belong to this company." };
   }
   const old = company.logo_path;
-  const { error } = await supabase.from("companies").update({ logo_path: path }).eq("id", company.id);
-  if (error) return { error: friendlyError(error.message) };
+  const { data: changed, error } = await supabase.from("companies").update({ logo_path: path }).eq("id", company.id).select("id");
+  if (error || !changed?.length) return { error: friendlyError(error?.message ?? "0 rows") };
   if (old && old !== path) {
     await supabase.storage.from("branding").remove([old]);
   }

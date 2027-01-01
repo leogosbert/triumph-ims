@@ -14,7 +14,8 @@ import { can } from "@/lib/roles";
  */
 export async function planningAction(form: FormData) {
   if (str(form, "mode") !== "levels") return reorderAction(form);
-  const days = str(form, "days") || "90";
+  const days = String(Number(str(form, "days")) || 90);
+  let set = 0;
   const back = `/planning?days=${days}`;
   const { supabase, company, roles } = await getAppContext();
   if (!can(roles, "editProducts")) redirect(withNotice(back, { error: "You don't have permission to edit products." }));
@@ -26,11 +27,12 @@ export async function planningAction(form: FormData) {
     if (!picked.includes(p.product_id) || Number(p.reorder_point) <= 0) continue;
     const reorder = Number(p.reorder_point);
     const max = Math.ceil(reorder + Number(p.per_day) * 30);
-    const { error: e } = await supabase.from("products").update({ reorder_level: reorder, max_level: Math.max(max, reorder) }).eq("id", p.product_id).eq("company_id", company.id);
-    if (e) redirect(withNotice(back, { error: friendlyError(e.message) }));
+    const { data: changed, error: e } = await supabase.from("products").update({ reorder_level: reorder, max_level: Math.max(max, reorder) }).eq("id", p.product_id).eq("company_id", company.id).select("id");
+    if (e || !changed?.length) redirect(withNotice(back, { error: friendlyError(e?.message ?? "0 rows") }));
+    set++;
   }
   revalidatePath("/planning");
   revalidatePath("/stock");
   revalidatePath("/stock/reorder");
-  redirect(withNotice(back, { msg: "Reorder and maximum levels set from sales." }));
+  redirect(withNotice(back, { msg: set === 0 ? "Nothing was changed: the ticked items have no sales to plan from." : `Reorder and maximum levels set from sales on ${set} ${set === 1 ? "item" : "items"}.` }));
 }

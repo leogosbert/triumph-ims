@@ -104,7 +104,8 @@ export async function saveRequest(form: FormData) {
     notes: v.notes,
     repayment_source: optional(form, "repayment_source") ?? "Payment of the invoice by the client",
   };
-  if (v.amount !== "") row.amount = Number(v.amount);
+  if (v.amount === "" || Number(v.amount) <= 0) fail(path, "Enter the amount to borrow.");
+  row.amount = Number(v.amount);
   const { data, error: dbError } = await supabase.from("financing_requests").update(row).eq("id", id).eq("company_id", company.id).select("id");
   if (dbError || !data?.length) fail(path, dbError?.message ?? "Not allowed.");
   refresh(id);

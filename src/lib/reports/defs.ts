@@ -715,7 +715,7 @@ const paymentsReceived: ReportDef = {
     type P = { number: string; received_on: string; amount: number; currency: string; exchange_rate: number; method: string; provider?: string | null; reconciled_at?: string | null; reference: string | null; voided_at: string | null; client_id: string; client: Named; invoice: { number: string } | { number: string }[] | null };
     const rows = await paged<P>((a, b) =>
       onDate(
-        c.supabase.from("payments").select(`number, received_on, amount, currency, exchange_rate, method, reference, voided_at, client_id, client:clients(name), invoice:invoices(number)${c.stage13 ? ", provider, reconciled_at" : ""}`).eq("company_id", c.companyId),
+        c.supabase.from("payments").select(`number, received_on, amount, currency, exchange_rate, method, reference, voided_at, client_id, client:clients(name), invoice:invoices(number)${c.stage13 ? ", provider, reconciled_at" : ""}`).eq("company_id", c.companyId).neq("method", "credit_note"),
         "received_on",
         c,
       ).order("id").range(a, b),

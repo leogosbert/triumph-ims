@@ -102,7 +102,7 @@ reset role;
 -- ---- 2. Status steps ---------------------------------------------------------------------------------
 select tests.login('fin.lf@g.test'); set role authenticated;
 select tests.blocked(format('select public.financing_set_status(%L, %L, %L)', :'f', 'disbursed', '{}'), 'cannot skip from draft to disbursed');
-select public.financing_set_status(:'f', 'submitted', jsonb_build_object('on', (current_date - 20)::text));
+select public.financing_set_status(:'f', 'submitted', jsonb_build_object('on', (current_date - 70)::text));
 select tests.blocked(format('select public.financing_set_status(%L, %L, %L)', :'f', 'declined', '{}'), 'declining needs the bank''s reason');
 select tests.blocked(format('select public.financing_set_status(%L, %L, %L)', :'f', 'approved', jsonb_build_object('on', (current_date + 10)::text)),
   'dates in the future are refused');
@@ -116,7 +116,7 @@ select tests.check((select count(*) from public.notifications where kind = 'fina
   'no answer after 14 days: management and finance are reminded to call the bank');
 
 select tests.login('fin.lf@g.test'); set role authenticated;
-select public.financing_set_status(:'f', 'approved', '{"approved_amount": 6500000, "bank_reference": "CRDB/LPO/77"}');
+select public.financing_set_status(:'f', 'approved', jsonb_build_object('approved_amount', 6500000, 'bank_reference', 'CRDB/LPO/77', 'on', (current_date - 60)::text));
 select public.financing_set_status(:'f', 'disbursed', jsonb_build_object('on', (current_date - 55)::text));
 select tests.check((select status = 'disbursed' and approved_amount = 6500000 and bank_reference = 'CRDB/LPO/77'
                            and repayment_due = current_date + 5 and disbursed_on = current_date - 55

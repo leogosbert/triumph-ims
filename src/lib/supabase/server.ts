@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { fetchAllRows } from "./allRows";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 import { demoCookieOptions } from "@/demoBridge/demoConfig";
 
@@ -10,6 +11,7 @@ import { demoCookieOptions } from "@/demoBridge/demoConfig";
 export async function createClient() {
   const cookieStore = await cookies();
   return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { fetch: fetchAllRows },
     cookieOptions: demoCookieOptions(),
     cookies: {
       getAll() {

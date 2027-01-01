@@ -13,11 +13,11 @@ export async function updateProfile(form: FormData) {
   const { supabase, user } = await getAppContext();
   const fullName = str(form, "full_name");
   if (fullName.length < 2) redirect(withNotice("/account", { error: "Please enter your full name." }));
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("profiles")
     .update({ full_name: fullName, phone: optional(form, "phone") })
-    .eq("id", user.id);
-  if (error) redirect(withNotice("/account", { error: friendlyError(error.message) }));
+    .eq("id", user.id).select("id");
+  if (error || !changed?.length) redirect(withNotice("/account", { error: friendlyError(error?.message ?? "0 rows") }));
   revalidatePath("/", "layout");
   redirect(withNotice("/account", { msg: "Your details are saved." }));
 }

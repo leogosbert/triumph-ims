@@ -185,7 +185,7 @@ reset role;
 
 -- A payment stops the next reminders.
 select tests.login('fin.rm@g.test'); set role authenticated;
-select public.record_payment(:'before3', :'d1111', 100000, 'bank_transfer', 'CRDB 77', null, null);
+select public.record_payment(:'before3', null, 100000, 'bank_transfer', 'CRDB 77', null, null);
 reset role;
 set role service_role;
 select tests.check(not exists (select 1 from jsonb_array_elements(public.reminder_claim(50, (:'d1113' || ' 09:30+03')::timestamptz)) j

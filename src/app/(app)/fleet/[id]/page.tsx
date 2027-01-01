@@ -17,6 +17,7 @@ import { DELIVERY_STATUS } from "@/lib/stock";
 import { addVehicleLog, removeVehicleLog, saveVehicle } from "../actions";
 import { VehicleFields } from "../VehicleFields";
 import { BackLink } from "@/components/BackLink";
+import { tzDay } from "@/lib/services";
 
 export const metadata = { title: "Vehicle" };
 
@@ -47,7 +48,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   const base = company.base_currency;
 
   // The last 90 days: fuel, money spent and cost per kilometre.
-  const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const since = tzDay(-90);
   const recent = logs.filter((l) => l.happened_on >= since);
   const litres = recent.filter((l) => l.kind === "fuel").reduce((s, l) => s + Number(l.litres ?? 0), 0);
   const spent = recent.reduce((s, l) => s + Number(l.amount ?? 0), 0);

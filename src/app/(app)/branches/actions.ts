@@ -40,20 +40,20 @@ export async function createBranch(form: FormData) {
 export async function saveBranch(form: FormData) {
   const { supabase, company } = await getAppContext();
   const id = str(form, "id");
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("branches")
     .update({ ...branchValues(form), active: str(form, "active") !== "no" })
     .eq("id", id)
-    .eq("company_id", company.id);
-  if (error) fail("/branches", error.message);
+    .eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail("/branches", error?.message ?? "0 rows");
   revalidatePath("/branches");
   redirect(withNotice("/branches", { msg: "Branch saved." }));
 }
 
 export async function removeBranch(form: FormData) {
   const { supabase, company } = await getAppContext();
-  const { error } = await supabase.from("branches").delete().eq("id", str(form, "id")).eq("company_id", company.id);
-  if (error) fail("/branches", error.message);
+  const { data: changed, error } = await supabase.from("branches").delete().eq("id", str(form, "id")).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail("/branches", error?.message ?? "0 rows");
   revalidatePath("/branches");
   redirect(withNotice("/branches", { msg: "Branch removed." }));
 }
@@ -67,8 +67,8 @@ export async function assignBranches(form: FormData) {
     const [kind, id] = key.split(":");
     if (!id || form.get(`was:${kind}:${id}`) === raw) continue;
     if (kind === "store") {
-      const { error } = await supabase.from("warehouses").update({ branch_id: branch }).eq("id", id).eq("company_id", company.id);
-      if (error) fail("/branches", error.message);
+      const { data: changed, error } = await supabase.from("warehouses").update({ branch_id: branch }).eq("id", id).eq("company_id", company.id).select("id");
+      if (error || !changed?.length) fail("/branches", error?.message ?? "0 rows");
     } else if (kind === "member") {
       const { error } = await supabase.rpc("set_member_branch", { p_membership: id, p_branch: branch });
       if (error) fail("/branches", error.message);

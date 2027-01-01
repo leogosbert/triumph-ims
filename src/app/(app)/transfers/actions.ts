@@ -42,10 +42,10 @@ export async function addTransferLine(form: FormData) {
   if (qty === null || Number.isNaN(qty) || qty <= 0) fail(path, "Enter the quantity to move.");
   const { supabase, company } = await getAppContext();
   const { data: existing } = await supabase.from("stock_transfer_lines").select("id, quantity").eq("transfer_id", id).eq("product_id", product).maybeSingle();
-  const { error } = existing
-    ? await supabase.from("stock_transfer_lines").update({ quantity: Number(existing.quantity) + qty }).eq("id", existing.id)
-    : await supabase.from("stock_transfer_lines").insert({ company_id: company.id, transfer_id: id, product_id: product, quantity: qty, note: optional(form, "note") });
-  if (error) fail(path, error.message);
+  const { data: changed, error } = existing
+    ? await supabase.from("stock_transfer_lines").update({ quantity: Number(existing.quantity) + qty }).eq("id", existing.id).select("id")
+    : await supabase.from("stock_transfer_lines").insert({ company_id: company.id, transfer_id: id, product_id: product, quantity: qty, note: optional(form, "note") }).select("id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   refresh(id);
   redirect(path);
 }
@@ -54,8 +54,8 @@ export async function removeTransferLine(form: FormData) {
   const id = str(form, "transfer_id");
   const path = `/transfers/${id}#items`;
   const { supabase, company } = await getAppContext();
-  const { error } = await supabase.from("stock_transfer_lines").delete().eq("id", str(form, "line_id")).eq("company_id", company.id);
-  if (error) fail(path, error.message);
+  const { data: changed, error } = await supabase.from("stock_transfer_lines").delete().eq("id", str(form, "line_id")).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   refresh(id);
   redirect(path);
 }

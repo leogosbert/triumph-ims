@@ -40,11 +40,11 @@ export async function saveWarehouse(form: FormData) {
     active: str(form, "active") !== "false",
   };
   if (!values.code || values.name.length < 2) redirect(withNotice("/warehouses", { error: "Enter a short code and a name." }));
-  const { error } = id
-    ? await supabase.from("warehouses").update(values).eq("id", id).eq("company_id", company.id)
-    : await supabase.from("warehouses").insert({ ...values, company_id: company.id });
-  if (error)
-    redirect(withNotice("/warehouses", { error: /duplicate key/.test(error.message) ? "That code is already used." : friendlyError(error.message) }));
+  const { data: changed, error } = id
+    ? await supabase.from("warehouses").update(values).eq("id", id).eq("company_id", company.id).select("id")
+    : await supabase.from("warehouses").insert({ ...values, company_id: company.id }).select("id");
+  if (error || !changed?.length)
+    redirect(withNotice("/warehouses", { error: error && /duplicate key/.test(error.message) ? "That code is already used." : friendlyError(error?.message ?? "0 rows") }));
   revalidatePath("/warehouses");
   redirect(withNotice("/warehouses", { msg: id ? "Store saved." : "Store added." }));
 }

@@ -99,7 +99,7 @@ export async function addHireLine(form: FormData) {
   if (error) fail(path, error.message);
   revalidatePath(`/hire/${id}`);
   revalidatePath("/hire");
-  redirect(withNotice(path, { msg: "Item added." }));
+  redirect(withNotice(path, { msg: rate > 0 ? "Item added." : "Item added without a rate, so it will not be on the invoice. Remove it and add it again with a rate if it must be paid for." }));
 }
 
 export async function removeHireLine(form: FormData) {

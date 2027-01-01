@@ -408,6 +408,7 @@ export default async function MyPage() {
               .eq("company_id", cid)
               .is("voided_at", null)
               .is("reconciled_at", null)
+              .neq("method", "credit_note")
               .gte("received_on", addDays(today, -60));
             return error ? 0 : (count ?? 0);
           } catch {

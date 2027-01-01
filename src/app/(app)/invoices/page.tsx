@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { daysOverdue, INVOICE_STATUS, n, shownStatus } from "@/lib/finance";
 import { formatDate } from "@/lib/format";
 import { readNotice, type SearchParams } from "@/lib/messages";
 import { formatMoney } from "@/lib/money";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { StatusBadge, todayTz } from "@/lib/sales";
 import { BackLink } from "@/components/BackLink";
@@ -55,6 +56,7 @@ type Row = {
 export default async function InvoicesPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   // ?from=&to= (issue date, both optional): set by tapping a month on the home chart.
   const day = (v: unknown) => {
@@ -79,7 +81,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
     .from("invoices")
     .select("id, number, status, issue_date, due_date, currency, total, amount_paid, created_at, client:clients(name)")
     .eq("company_id", company.id)
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (tab.key === "unpaid") q = q.in("status", ["issued", "partly_paid"]);
   else if (tab.key === "overdue") q = q.in("status", ["issued", "partly_paid"]).lt("due_date", todayTz());
   else if (tab.key === "week") q = q.in("status", ["issued", "partly_paid"]).gte("due_date", week.from).lte("due_date", week.to);
@@ -96,7 +98,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
         .eq("company_id", company.id)
         .or(`number.ilike.%${search}%,client_ref.ilike.%${search}%`)
         .order(order.col, { ascending: order.ascending, nullsFirst: false })
-        .limit(LIST_LIMIT)
+        .limit(limit)
     : q);
   if (error) throw new Error(error.message);
   const loaded = (data ?? []) as unknown as Row[];
@@ -178,8 +180,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
           })}
         </ul>
       )}
+      <ShowMore path="/invoices" sp={sp} shown={rows.length} limit={limit} />
       {openTotal > 0 && tab.key !== "all" && rows.every((r) => r.currency === company.base_currency) && (
-        <p className="small muted">{tr("Still owed on this list:")}{" "}{formatMoney(openTotal, company.base_currency)}</p>
+        <p className="small muted">{tr(rows.length >= limit ? "Still owed on the invoices shown:" : "Still owed on this list:")}{" "}{formatMoney(openTotal, company.base_currency)}</p>
       )}
     </>
   );

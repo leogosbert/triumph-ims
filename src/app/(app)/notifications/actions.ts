@@ -17,10 +17,10 @@ export async function saveNotificationSettings(form: FormData) {
   const { supabase, user } = await getAppContext();
   const values = { email_alerts: form.get("email_alerts") === "on", push_alerts: form.get("push_alerts") === "on" };
   const { data } = await supabase.from("notification_settings").select("user_id").eq("user_id", user.id).maybeSingle();
-  const { error } = data
-    ? await supabase.from("notification_settings").update(values).eq("user_id", user.id)
-    : await supabase.from("notification_settings").insert(values);
-  if (error) redirect(withNotice("/notifications#settings", { error: friendlyError(error.message) }));
+  const { data: changed, error } = data
+    ? await supabase.from("notification_settings").update(values).eq("user_id", user.id).select("user_id")
+    : await supabase.from("notification_settings").insert(values).select("user_id");
+  if (error || !changed?.length) redirect(withNotice("/notifications#settings", { error: friendlyError(error?.message ?? "0 rows") }));
   redirect(withNotice("/notifications#settings", { msg: "Notification settings saved." }));
 }
 

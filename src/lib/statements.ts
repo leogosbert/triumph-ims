@@ -138,7 +138,7 @@ export async function loadStatement(
         row: {
           date: p.date,
           doc: p.number,
-          detail: [`Payment · ${methodLabel(p.method)}`, p.reference, p.doc ? `for ${p.doc}` : null].filter(Boolean).join(" · "),
+          detail: [p.method === "credit_note" ? "Credit note" : `Payment · ${methodLabel(p.method)}`, p.reference, p.doc ? `for ${p.doc}` : null].filter(Boolean).join(" · "),
           debit: 0,
           credit: p.amount,
         },

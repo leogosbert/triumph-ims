@@ -195,10 +195,10 @@ export async function savePay(form: FormData) {
     .eq("employee_id", employeeId)
     .maybeSingle();
   if (readError) fail(path, readError.message);
-  const { error } = existing
-    ? await supabase.from("employee_pay").update(values).eq("company_id", company.id).eq("employee_id", employeeId)
-    : await supabase.from("employee_pay").insert({ employee_id: employeeId, company_id: company.id, ...values });
-  if (error) fail(path, error.message);
+  const { data: changed, error } = existing
+    ? await supabase.from("employee_pay").update(values).eq("company_id", company.id).eq("employee_id", employeeId).select("employee_id")
+    : await supabase.from("employee_pay").insert({ employee_id: employeeId, company_id: company.id, ...values }).select("employee_id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   revalidatePath("/payroll/pay");
   revalidatePath(path);
   redirect(withNotice("/payroll/pay", { msg: "Pay details saved. Draft pay runs pick them up when you refresh them." }));

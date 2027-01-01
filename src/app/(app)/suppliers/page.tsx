@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { Notice } from "@/components/Notice";
 import { getAppContext, noAccess } from "@/lib/context";
 import { CURRENCIES } from "@/lib/lists";
 import { readNotice, type SearchParams } from "@/lib/messages";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { ListSort } from "@/components/lists/ListSort";
 import { SwipeRow } from "@/components/lists/SwipeRow";
@@ -37,6 +38,7 @@ type Row = {
 export default async function SuppliersPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
   const currency = typeof sp.currency === "string" ? sp.currency : "";
@@ -51,7 +53,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
     .eq("company_id", company.id)
     .order(sort.opt.col ?? "name", { ascending: sort.ascending, nullsFirst: false })
     .order("name")
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (!archived) query = query.eq("active", true);
   if (currency) query = query.eq("currency", currency);
   if (q)
@@ -112,9 +114,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
           ))}
         </ul>
       )}
-      {(count ?? 0) > LIST_LIMIT && (
-        <p className="muted small">{tr("Showing the first")}{" "}{LIST_LIMIT}{tr(". Search to narrow the list.")}</p>
-      )}
+      <ShowMore path="/suppliers" sp={sp} shown={rows.length} limit={limit} total={count ?? 0} />
     </>
   );
 }

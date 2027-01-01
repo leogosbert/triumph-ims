@@ -40,3 +40,9 @@ export function cleanSearch(q: string | undefined) {
 }
 
 export const LIST_LIMIT = 100;
+
+/** How many rows a list shows: 100, or more after "Show more" (?n=300), never above 1,000. */
+export function listLimit(sp: Record<string, string | string[] | undefined>): number {
+  const n = Number(sp.n);
+  return Number.isInteger(n) && n > LIST_LIMIT ? Math.min(n, 1000) : LIST_LIMIT;
+}

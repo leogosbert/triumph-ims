@@ -89,3 +89,8 @@ export async function readNotice(searchParams: SearchParams | undefined) {
   const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   return { msg: pick(sp.msg), error: pick(sp.error) };
 }
+
+/** After the currency of a document changes: the prices on its lines are kept as typed, so the person must look at them. */
+export function currencyChanged(from: string, to: string): string {
+  return `Saved. The prices on the lines were not converted from ${from} to ${to}: please check each one.`;
+}

@@ -168,7 +168,7 @@ insert into public.quotations (company_id, client_id, created_by, valid_until) v
 insert into public.quotation_lines (company_id, quotation_id, description, quantity, unit, unit_price) values (:'co', :'q1', 'Drill bits', 10, 'pcs', 150000);
 insert into public.quotations (company_id, client_id, created_by) values (:'co', :'acme', :'sales') returning id as q_draft \gset
 insert into public.quotations (company_id, client_id, created_by) values (:'co', :'acme', :'sales') returning id as q_decline \gset
-insert into public.quotations (company_id, client_id, created_by, valid_until) values (:'co', :'acme', :'sales', current_date - 1) returning id as q_old \gset
+insert into public.quotations (company_id, client_id, created_by, issue_date, valid_until) values (:'co', :'acme', :'sales', current_date - 15, current_date - 1) returning id as q_old \gset
 insert into public.quotations (company_id, client_id, created_by) values (:'co', :'beta', :'sales') returning id as q_beta \gset
 select set_config('ims.status_change', 'on', false) as x \gset
 update public.quotations set status = 'sent', sent_at = now() where id in (:'q1', :'q_decline', :'q_old', :'q_beta');

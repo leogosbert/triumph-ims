@@ -5,11 +5,12 @@ import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/context";
 import { str } from "@/lib/format";
 import { friendlyError, withNotice } from "@/lib/messages";
+import { safePath } from "@/lib/safePath";
 
 /** Goods, services or both: switches the matching features on (or the service screens off). */
 export async function setBusinessType(form: FormData) {
   const { supabase, company } = await requireManager();
-  const back = str(form, "back").startsWith("/") ? str(form, "back") : "/settings/features#sell";
+  const back = safePath(str(form, "back"), "/settings/features#sell");
   const type = str(form, "business_type");
   const { error } = await supabase.rpc("set_business_type", { p_company: company.id, p_type: type });
   if (error) redirect(withNotice(back, { error: friendlyError(error.message) }));

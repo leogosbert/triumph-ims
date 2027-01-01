@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { getAppContext } from "@/lib/context";
 import { CATEGORIES } from "@/lib/lists";
 import { readNotice, type SearchParams } from "@/lib/messages";
 import { formatMoney, marginPercent } from "@/lib/money";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { ListSort } from "@/components/lists/ListSort";
 import { readSort, sortKeep, sortLinks, type SortOption } from "@/lib/list-view";
@@ -38,6 +39,7 @@ type Row = {
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
   const category = typeof sp.category === "string" ? sp.category : "";
@@ -54,7 +56,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     .eq("company_id", company.id)
     .order(sort.opt.col ?? "name", { ascending: sort.ascending, nullsFirst: false })
     .order("name")
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (!archived) query = query.eq("active", true);
   if (category) query = query.eq("category", category);
   if (q)
@@ -146,9 +148,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           })}
         </ul>
       )}
-      {(count ?? 0) > LIST_LIMIT && (
-        <p className="muted small">{tr("Showing the first")}{" "}{LIST_LIMIT}{tr(". Search to narrow the list.")}</p>
-      )}
+      <ShowMore path="/products" sp={sp} shown={rows.length} limit={limit} total={count ?? 0} />
     </>
   );
 }

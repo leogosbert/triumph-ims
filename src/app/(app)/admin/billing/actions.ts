@@ -36,6 +36,7 @@ export async function decideRequest(form: FormData) {
   const action = str(form, "action");
   if (!id || !["approve", "decline", "deliver", "end"].includes(action)) redirect(back);
   const price = num(str(form, "quoted_price"));
+  if (price !== null && !Number.isFinite(price)) redirect(withNotice(back, { error: "Enter the price as a number." }));
   const { error } = await supabase.rpc("admin_decide_request", {
     p_id: id,
     p_action: action,
@@ -103,14 +104,19 @@ export async function createInvoice(form: FormData) {
   const reqs = form.getAll("line_req").map(String);
   const lines: { item_key: string | null; description: string; quantity: number; unit_price: number }[] = [];
   const requestIds: string[] = [];
+  let unreadable = false;
   descs.forEach((d, n) => {
     if (!use.has(String(n))) return;
     const q = num(qtys[n] ?? "");
     const p = num(prices[n] ?? "");
-    if (!d.trim() || q === null || p === null || !Number.isFinite(q) || !Number.isFinite(p)) return;
+    if (!d.trim() || q === null || p === null || !Number.isFinite(q) || !Number.isFinite(p)) {
+      unreadable = true;
+      return;
+    }
     lines.push({ item_key: KEY_RE.test(keys[n] ?? "") ? keys[n] : null, description: d.trim(), quantity: q, unit_price: p });
     if (uuid(reqs[n] ?? "")) requestIds.push(reqs[n]);
   });
+  if (unreadable) redirect(withNotice(`${back}#new`, { error: "A ticked line has no description, or its quantity or price is not a number. Correct it or untick it." }));
   if (lines.length === 0) redirect(withNotice(`${back}#new`, { error: "Tick at least one line with a description, quantity and price." }));
   const { error } = await supabase.rpc("admin_create_invoice", {
     p_company: company,

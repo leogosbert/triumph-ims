@@ -19,7 +19,7 @@ function fail(path: string, error: string): never {
 }
 
 /** The editable fields of an opportunity. */
-function oppValues(form: FormData): { values?: Record<string, unknown>; error?: string } {
+function oppValues(form: FormData, base: string): { values?: Record<string, unknown>; error?: string } {
   const title = str(form, "title");
   if (title.length < 2) return { error: "Say what the client needs." };
   const client = str(form, "client_id");
@@ -36,7 +36,7 @@ function oppValues(form: FormData): { values?: Record<string, unknown>; error?: 
     contact_email: optional(form, "contact_email")?.toLowerCase() ?? null,
     source: str(form, "source") || "other",
     value,
-    currency: str(form, "currency") || "TZS",
+    currency: str(form, "currency") || base,
     expected_close: optional(form, "expected_close"),
     owner_id: optional(form, "owner_id"),
     next_action: optional(form, "next_action"),
@@ -48,7 +48,7 @@ function oppValues(form: FormData): { values?: Record<string, unknown>; error?: 
 
 export async function createOpportunity(form: FormData) {
   const { supabase, company } = await getAppContext();
-  const { values, error } = oppValues(form);
+  const { values, error } = oppValues(form, company.base_currency);
   if (error) fail("/crm/new", error);
   const stage = str(form, "stage");
   const { data, error: dbError } = await supabase
@@ -65,7 +65,7 @@ export async function saveOpportunity(form: FormData) {
   const id = str(form, "id");
   const path = `/crm/${id}`;
   const { supabase, company } = await getAppContext();
-  const { values, error } = oppValues(form);
+  const { values, error } = oppValues(form, company.base_currency);
   if (error) fail(path, error);
   const { data, error: dbError } = await supabase
     .from("opportunities")

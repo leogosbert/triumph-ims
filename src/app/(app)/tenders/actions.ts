@@ -95,10 +95,6 @@ export async function setTenderStatus(form: FormData) {
   const { supabase, company } = await getAppContext();
   const price = money(form, "our_price");
   if (price === "bad") fail(path, "Amounts must be numbers.");
-  if (price !== null) {
-    const { data: changed, error } = await supabase.from("tenders").update({ our_price: price }).eq("id", id).eq("company_id", company.id).select("id");
-    if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
-  }
   const winning = money(form, "winning_price");
   if (winning === "bad") fail(path, "Amounts must be numbers.");
   const { error } = await supabase.rpc("set_tender_status", {
@@ -109,6 +105,10 @@ export async function setTenderStatus(form: FormData) {
     p_winner: optional(form, "winner"),
   });
   if (error) fail(path, error.message);
+  if (price !== null) {
+    const { data: changed, error: priceError } = await supabase.from("tenders").update({ our_price: price }).eq("id", id).eq("company_id", company.id).select("id");
+    if (priceError || !changed?.length) fail(path, priceError?.message ?? "0 rows");
+  }
   refresh(id);
   revalidatePath("/crm");
   redirect(withNotice(path, { msg: status === "won" ? "Tender won. Add the contract and its prices next." : "Tender updated." }));

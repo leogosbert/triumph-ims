@@ -16,7 +16,7 @@ function fail(path: string, error: string): never {
   redirect(withNotice(path, { error: friendlyError(error) }));
 }
 
-function contractValues(form: FormData, creating: boolean): { values?: Record<string, unknown>; error?: string } {
+function contractValues(form: FormData, creating: boolean, base: string): { values?: Record<string, unknown>; error?: string } {
   const title = str(form, "title");
   if (title.length < 2) return { error: "Give the contract a name." };
   const start = str(form, "start_date");
@@ -43,14 +43,14 @@ function contractValues(form: FormData, creating: boolean): { values?: Record<st
     const client = str(form, "client_id");
     if (!client) return { error: "Choose the client." };
     values.client_id = client;
-    values.currency = str(form, "currency") || "TZS";
+    values.currency = str(form, "currency") || base;
   }
   return { values };
 }
 
 export async function createContract(form: FormData) {
   const { supabase, company } = await getAppContext();
-  const { values, error } = contractValues(form, true);
+  const { values, error } = contractValues(form, true, company.base_currency);
   if (error) fail("/contracts/new", error);
   const { data, error: dbError } = await supabase.from("contracts").insert({ company_id: company.id, ...values }).select("id").single();
   if (dbError) fail("/contracts/new", dbError.message);
@@ -62,7 +62,7 @@ export async function saveContract(form: FormData) {
   const id = str(form, "id");
   const path = `/contracts/${id}`;
   const { supabase, company } = await getAppContext();
-  const { values, error } = contractValues(form, false);
+  const { values, error } = contractValues(form, false, company.base_currency);
   if (error) fail(path, error);
   const { data, error: dbError } = await supabase.from("contracts").update(values!).eq("id", id).eq("company_id", company.id).select("id");
   if (dbError || !data?.length) fail(path, dbError?.message ?? "0 rows");

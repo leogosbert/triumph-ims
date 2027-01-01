@@ -141,7 +141,8 @@ export async function removeMilestone(form: FormData) {
     .eq("company_id", company.id)
     .eq("status", "open")
     .select("id");
-  if (error || !data?.length) fail(path, error?.message ?? "0 rows");
+  if (!error && !data?.length) fail(path, "Only a milestone that is still open can be removed. This one is done or invoiced.");
+  if (error) fail(path, error.message);
   revalidatePath(`/projects/${id}`);
   redirect(withNotice(path, { msg: "Removed." }));
 }

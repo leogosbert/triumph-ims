@@ -11,9 +11,9 @@
  */
 window.TRIUMPH = {
   contact: {
-    phone: "", // e.g. "+255 712 345 678"
+    phone: "+255 674 810 443", // e.g. "+255 712 345 678"
     whatsapp: "", // digits only with country code, e.g. "255712345678"
-    email: "", // e.g. "info@triumphsuppliers.co.tz"
+    email: "bundalasamwel100@gmail.com", // e.g. "info@triumphsuppliers.co.tz"
     address: "", // e.g. "Plot 12, Nyerere Road, Dar es Salaam"
     hours: "Mon – Sat, 8:00 – 17:30 (EAT)",
     mapQuery: "", // e.g. "Nyerere Road, Dar es Salaam" (shows a map in the Contact section)

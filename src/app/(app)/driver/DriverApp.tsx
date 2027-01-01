@@ -501,7 +501,7 @@ function PodForm({
         <>
           <div className="field">
             <label htmlFor={`rb-${delivery.id}`}>{t["dr.receiverName"]}</label>
-            <input id={`rb-${delivery.id}`} value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} autoComplete="off" />
+            <input id={`rb-${delivery.id}`} type="text" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} autoComplete="off" />
           </div>
           <div className="field">
             <label>{t["dr.signature"]}</label>

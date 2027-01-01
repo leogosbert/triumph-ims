@@ -478,6 +478,7 @@ label {
   font-size: 0.8rem;
   font-weight: 400;
 }
+:where(.field) input:not([type]),
 input[type="text"],
 input[type="email"],
 input[type="password"],
@@ -1412,6 +1413,7 @@ h2 + .muted.small {
 label {
   font-size: 0.85rem;
 }
+:where(.field) input:not([type]),
 input[type="text"],
 input[type="email"],
 input[type="password"],

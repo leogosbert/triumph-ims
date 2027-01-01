@@ -35,14 +35,14 @@ export default async function CashflowPage({ searchParams }: { searchParams: Sea
       .eq("company_id", company.id)
       .in("status", ["issued", "partly_paid"])
       .order("due_date", { ascending: true })
-      .limit(500),
+      .limit(5000),
     supabase
       .from("supplier_bills")
       .select("id, number, due_date, total, amount_paid, exchange_rate, party:suppliers(name)")
       .eq("company_id", company.id)
       .in("status", ["open", "partly_paid"])
       .order("due_date", { ascending: true })
-      .limit(500),
+      .limit(5000),
   ]);
   if (error && /cashflow_forecast|cash_positions/.test(error.message)) return <NotReady title="Cash-flow forecast" />;
   if (error) throw new Error(error.message);

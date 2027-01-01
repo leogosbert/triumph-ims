@@ -91,7 +91,7 @@ export async function updateMeeting(form: FormData) {
   const { supabase } = await getAppContext();
   const { error } = await supabase.rpc("meeting_update", { p_meeting: id, p: v });
   if (error) fail(path, error.message);
-  done(`/meetings/${id}`, "Saved.");
+  done(`/meetings/${id}`, "Saved. If the time or the place changed, everyone invited was told.");
 }
 
 export async function cancelMeeting(form: FormData) {
@@ -141,8 +141,9 @@ export async function saveSeries(form: FormData) {
   };
   const { data, error } = await supabase.rpc("meeting_save_series", { p_company: company.id, p_series: id || null, p });
   if (error) fail(path, error.message);
-  await supabase.rpc("meeting_schedule_series", { p_company: company.id, p_days: 14 });
-  done(`/meetings/series/${data}`, "Saved. The meetings of the next two weeks are on the calendar.");
+  const { error: planError } = await supabase.rpc("meeting_schedule_series", { p_company: company.id, p_days: 14 });
+  if (planError) fail(`/meetings/series/${data}`, `Saved, but the next meetings could not be put on the calendar: ${planError.message}`);
+  done(`/meetings/series/${data}`, p.active ? "Saved. The meetings of the next two weeks are on the calendar." : "Saved. This regular meeting is stopped and its coming meetings are cancelled.");
 }
 
 // ------------------------------------------------------------------ guests

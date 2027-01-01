@@ -100,8 +100,11 @@ select tests.login('m7@n.test'); set role authenticated;
 select tests.check((select count(*) from public.notifications where kind = 'po_approval') = 1, 'manager is asked to approve the PO');
 select public.review_purchase_order(:'po', true, null);
 select public.mark_po_sent(:'po');
-select public.confirm_purchase_order(:'po', 'SO-9', current_date - 5);
+select public.confirm_purchase_order(:'po', 'SO-9', current_date + 5);
 reset role;
+set ims.status_change = 'on';  -- ten days later: the supplier is late
+update public.purchase_orders set order_date = current_date - 15, expected_date = current_date - 5 where id = :'po';
+reset ims.status_change;
 
 select tests.login('w7@n.test'); set role authenticated;
 select public.receive_goods(:'po', (select id from public.warehouses where company_id = :'cid' and code = 'MAIN'), null, null, null,

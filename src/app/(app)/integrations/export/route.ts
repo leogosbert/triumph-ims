@@ -48,7 +48,7 @@ export async function GET(req: Request) {
       client_ref: i.client_ref ?? "",
       due_date: i.due_date ?? "",
       currency: i.currency,
-      net: (n(i.subtotal) - n(i.discount_total)).toFixed(2),
+      net: n(i.subtotal).toFixed(2),
       vat_rate: n(i.vat_rate),
       vat: n(i.vat_amount).toFixed(2),
       total: n(i.total).toFixed(2),
@@ -63,6 +63,7 @@ export async function GET(req: Request) {
       .eq("company_id", company.id)
       .gte("received_on", m.start)
       .lt("received_on", m.next)
+      .neq("method", "credit_note") // not money received: see the credit_notes column of the invoices file
       .order("received_on")
       .limit(10000);
     // Before Stage 13 there is no provider column: ask again without it.
@@ -73,6 +74,7 @@ export async function GET(req: Request) {
           .eq("company_id", company.id)
           .gte("received_on", m.start)
           .lt("received_on", m.next)
+          .neq("method", "credit_note")
           .order("received_on")
           .limit(10000)
       : { data, error: null };

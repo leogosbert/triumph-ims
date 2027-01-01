@@ -154,10 +154,11 @@ export async function unlinkDocument(form: FormData) {
 
 // ------------------------------------------------------------------ licences
 
-function licenceValues(form: FormData, path: string) {
+function licenceValues(form: FormData, path: string, base: string) {
   const name = str(form, "name");
   if (name.length < 2) fail(path, "Enter the name of the licence.");
   const remind = toNumber(str(form, "remind_days"));
+  if (remind !== null && Number.isNaN(remind)) fail(path, "The days of notice must be a number.");
   const cost = toNumber(str(form, "cost"));
   if (cost !== null && (Number.isNaN(cost) || cost < 0)) fail(path, "The cost must be a number.");
   const currency = str(form, "currency").toUpperCase();
@@ -174,16 +175,16 @@ function licenceValues(form: FormData, path: string) {
     remind_days: remind === null || Number.isNaN(remind) ? 60 : Math.min(Math.max(Math.round(remind), 0), 365),
     conditions: optional(form, "conditions"),
     cost: cost === null ? null : cost,
-    currency: /^[A-Z]{3}$/.test(currency) ? currency : "TZS",
+    currency: /^[A-Z]{3}$/.test(currency) ? currency : base,
     notes: optional(form, "notes"),
   };
 }
 
 export async function createLicence(form: FormData) {
   const path = "/compliance/licences/new";
-  const values = licenceValues(form, path);
   const status = str(form, "status");
   const { supabase, company } = await getAppContext();
+  const values = licenceValues(form, path, company.base_currency);
   const { data, error } = await supabase
     .from("licences")
     .insert({ company_id: company.id, ...values, status: ["planned", "applied", "active"].includes(status) ? status : "planned" })
@@ -198,8 +199,8 @@ export async function createLicence(form: FormData) {
 export async function saveLicence(form: FormData) {
   const id = str(form, "id");
   const path = `/compliance/licences/${id}`;
-  const values = licenceValues(form, path);
   const { supabase, company } = await getAppContext();
+  const values = licenceValues(form, path, company.base_currency);
   const { data, error } = await supabase.from("licences").update(values).eq("id", id).eq("company_id", company.id).select("id");
   if (error || !data?.length) fail(path, error?.message ?? "0 rows");
   done(path, "Saved.");
@@ -272,6 +273,7 @@ export async function saveDirector(form: FormData) {
   const pct = toNumber(str(form, "share_percent"));
   if (pct !== null && (Number.isNaN(pct) || pct < 0 || pct > 100)) fail(path, "The share must be a percentage from 0 to 100.");
   const shares = toNumber(str(form, "shares_held"));
+  if (shares !== null && (Number.isNaN(shares) || shares < 0)) fail(path, "The number of shares must be a number.");
   const role = str(form, "role");
   const idType = str(form, "id_type");
   const values = {

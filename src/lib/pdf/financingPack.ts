@@ -1,6 +1,7 @@
 import { coverPct, estimatedInterest, FACILITY_LABEL } from "@/lib/growth-tools/financing";
 import { clean, pdfDate, pdfMoney, type DocCompany } from "./document";
 import { attachFile, attachPdf, Report } from "./report";
+import { todayTz } from "@/lib/services";
 
 /**
  * The LPO financing pack: one PDF for the bank.
@@ -81,7 +82,7 @@ export async function buildFinancingPack(d: {
   const interest = estimatedInterest(amount, rate, f.tenor_days);
   const cover = coverPct(amount, lpoAmount);
   const clientName = p.client?.name ?? "the client";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayTz();
   const r = await Report.create(d.company, d.logo, `Financing request ${f.number}`, `Financing pack ${f.number} ${clientName}`);
 
   // ---------------- 1. Cover letter ----------------

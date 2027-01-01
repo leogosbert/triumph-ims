@@ -114,7 +114,7 @@ reset role;
 
 select tests.login('p4@p.test'); set role authenticated;
 select public.mark_po_sent(:'po');
-select public.confirm_purchase_order(:'po', 'SO-55821', '2026-11-20');
+select public.confirm_purchase_order(:'po', 'SO-55821', current_date + 20);
 select tests.check((select status || ':' || supplier_ref from public.purchase_orders where id = :'po') = 'confirmed:SO-55821', 'supplier confirmation recorded');
 select tests.check((select last_cost from public.product_costs where product_id = :'oil') = 780000, 'confirmed price updates last cost in TZS (300 × 2600)');
 select tests.check((select main_supplier_id from public.product_costs where product_id = :'oil') = :'sup_b', 'supplier becomes main supplier if none was set');

@@ -126,6 +126,18 @@ export function todayTz(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(new Date());
 }
 
+/** The date some days from today (or from another date), in Tanzania: tzDay(7), tzDay(-90). */
+export function tzDay(by: number, from: string = todayTz()): string {
+  return new Date(Date.parse(`${from}T00:00:00Z`) + by * 86400000).toISOString().slice(0, 10);
+}
+
+/** The same day some months later, or the last day of that month when it is shorter. */
+function monthsLater(date: string, months: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + months, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
 /** Whole days from today to a date (negative when past). */
 export function daysFromToday(date: string | null | undefined): number | null {
   if (!date) return null;
@@ -176,8 +188,12 @@ export function formatWhen(ts: string | null | undefined): string {
 /** Rate periods charged between two dates (any part of a period counts in full). Mirrors public.hire_periods. */
 export function hirePeriods(from: string, to: string, period: string): number {
   const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1;
-  const size = period === "week" ? 7 : period === "month" ? 30 : 1;
-  return Math.max(Math.ceil(days / size), 0);
+  if (!(days > 0)) return 0;
+  if (period === "month") {
+    // Calendar months, the same count as hire_periods() in the database: 1 to 31 January is one month.
+    for (let n = 1; n < 1200; n++) if (tzDay(-1, monthsLater(from, n)) >= to || monthsLater(tzDay(-1, from), n) >= to) return n;
+  }
+  return Math.ceil(days / (period === "week" ? 7 : 1));
 }
 
 /** Withholding tax a client may deduct from the services on an invoice. */

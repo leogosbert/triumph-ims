@@ -9,6 +9,7 @@ import { can, hasRole, type RoleSet } from "@/lib/roles";
 import { todayTz } from "@/lib/sales";
 import { fmtQty } from "@/lib/stock";
 import { tr } from "@/lib/tr";
+import { tzDay } from "@/lib/services";
 
 /**
  * The business assistant. Questions in plain English or Kiswahili are matched to a topic and
@@ -172,7 +173,7 @@ async function weOwe(ctx: Ctx): Promise<Answer> {
   type Bill = { id: string; total: number; amount_paid: number; exchange_rate: number; due_date: string | null; supplier: { id: string; name: string } | null };
   const bills = (data ?? []) as unknown as Bill[];
   const today = todayTz();
-  const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const week = tzDay(7);
   const by = new Map<string, { name: string; open: number; soon: number }>();
   let total = 0;
   let dueSoon = 0;
@@ -285,7 +286,7 @@ async function reorder(ctx: Ctx): Promise<Answer> {
 
 async function expiry(ctx: Ctx): Promise<Answer> {
   if (!can(ctx.roles, "seeStock")) return notAllowed("expiry");
-  const limit = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+  const limit = tzDay(90);
   const [{ data }, { data: prods }] = await Promise.all([
     ctx.supabase
       .from("stock_on_hand")
@@ -324,17 +325,17 @@ async function topClients(ctx: Ctx): Promise<Answer> {
   const from = `${todayTz().slice(0, 4)}-01-01`;
   const { data } = await ctx.supabase
     .from("invoices")
-    .select("subtotal, discount_total, exchange_rate, client:clients(id, name)")
+    .select("subtotal, exchange_rate, client:clients(id, name)")
     .eq("company_id", ctx.company.id)
     .in("status", ["issued", "partly_paid", "paid"])
     .gte("issue_date", from)
     .limit(10000);
-  type I = { subtotal: number; discount_total: number; exchange_rate: number; client: { id: string; name: string } | null };
+  type I = { subtotal: number; exchange_rate: number; client: { id: string; name: string } | null };
   const by = new Map<string, { name: string; v: number; count: number }>();
   let total = 0;
   for (const i of (data ?? []) as unknown as I[]) {
     if (!i.client) continue;
-    const v = (n(i.subtotal) - n(i.discount_total)) * n(i.exchange_rate || 1);
+    const v = n(i.subtotal) * n(i.exchange_rate || 1);
     const r = by.get(i.client.id) ?? { name: i.client.name, v: 0, count: 0 };
     r.v += v;
     r.count += 1;
@@ -357,7 +358,7 @@ async function topClients(ctx: Ctx): Promise<Answer> {
 
 async function topProducts(ctx: Ctx): Promise<Answer> {
   if (!can(ctx.roles, "seeSales") && !can(ctx.roles, "seeFinance")) return notAllowed("top_products");
-  const from = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const from = tzDay(-90);
   const { data } = await ctx.supabase
     .from("invoice_lines")
     .select("product_id, quantity, line_total, invoice:invoices!inner(status, issue_date, exchange_rate), product:products(sku, name, unit)")

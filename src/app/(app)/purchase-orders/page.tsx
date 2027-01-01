@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { readNotice, type SearchParams } from "@/lib/messages";
 import { formatMoney } from "@/lib/money";
 import { PO_STATUS } from "@/lib/purchasing";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { StatusBadge, todayTz } from "@/lib/sales";
 import { BackLink } from "@/components/BackLink";
@@ -50,6 +51,7 @@ type Row = {
 export default async function PurchaseOrdersPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0];
   const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
@@ -62,7 +64,7 @@ export default async function PurchaseOrdersPage({ searchParams }: { searchParam
     .select("id, number, status, total, currency, order_date, expected_date, supplier:suppliers(name)", { count: "exact" })
     .eq("company_id", company.id)
     .order(sort.opt.col ?? "created_at", { ascending: sort.opt.col ? sort.ascending : false, nullsFirst: false })
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (sort.key !== "newest") query = query.order("created_at", { ascending: false });
   if (tab.statuses.length) query = query.in("status", tab.statuses);
   if (tab.key === "mine") query = query.eq("created_by", user.id);
@@ -142,7 +144,7 @@ export default async function PurchaseOrdersPage({ searchParams }: { searchParam
         </ul>
         </>
       )}
-      {(count ?? 0) > LIST_LIMIT && <p className="muted small">{tr("Showing the first")}{" "}{LIST_LIMIT}.</p>}
+      <ShowMore path="/purchase-orders" sp={sp} shown={rows.length} limit={limit} total={count ?? 0} />
     </>
   );
 }

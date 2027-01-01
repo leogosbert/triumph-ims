@@ -24,14 +24,15 @@ import { platformAdmin } from "../../guard";
 import { createInvoice, grantItem, issueInvoice, recordPayment, saveCompanyBilling, voidInvoice } from "../actions";
 import { RequestCard, type AdminRequest } from "../RequestCard";
 import { BackLink } from "@/components/BackLink";
+import { todayTz } from "@/lib/services";
 
 export const metadata = { title: "Company billing" };
 
 type PlatformCompany = { id: string; name: string; business_level: string; members: number; is_demo: boolean };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayTz();
 const monthEnd = () => {
-  const d = new Date();
+  const d = new Date(`${todayTz()}T00:00:00Z`);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
 };
 const monthStart = () => `${today().slice(0, 8)}01`;

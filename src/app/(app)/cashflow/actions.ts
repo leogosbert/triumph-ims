@@ -21,8 +21,8 @@ export async function recordCash(form: FormData) {
 
 export async function removeCash(form: FormData) {
   const { supabase, company } = await getAppContext();
-  const { error } = await supabase.from("cash_positions").delete().eq("id", str(form, "id")).eq("company_id", company.id);
-  if (error) redirect(withNotice("/cashflow", { error: friendlyError(error.message) }));
+  const { data: changed, error } = await supabase.from("cash_positions").delete().eq("id", str(form, "id")).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) redirect(withNotice("/cashflow", { error: friendlyError(error?.message ?? "0 rows") }));
   revalidatePath("/cashflow");
   redirect(withNotice("/cashflow", { msg: "Removed." }));
 }

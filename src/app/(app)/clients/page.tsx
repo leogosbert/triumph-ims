@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { getAppContext } from "@/lib/context";
 import { INDUSTRIES } from "@/lib/lists";
 import { readNotice, type SearchParams } from "@/lib/messages";
 import { formatMoney } from "@/lib/money";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { ListSort } from "@/components/lists/ListSort";
 import { SwipeRow } from "@/components/lists/SwipeRow";
@@ -36,6 +37,7 @@ type Row = {
 export default async function ClientsPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
   const industry = typeof sp.industry === "string" ? sp.industry : "";
@@ -50,7 +52,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
     .eq("company_id", company.id)
     .order(sort.opt.col ?? "name", { ascending: sort.ascending, nullsFirst: false })
     .order("name")
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (!archived) query = query.eq("active", true);
   if (industry) query = query.eq("industry", industry);
   if (q) query = query.or(`name.ilike.%${q}%,code.ilike.%${q}%,region.ilike.%${q}%,tin.ilike.%${q}%`);
@@ -119,9 +121,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
           ))}
         </ul>
       )}
-      {(count ?? 0) > LIST_LIMIT && (
-        <p className="muted small">{tr("Showing the first")}{" "}{LIST_LIMIT}{tr(". Search to narrow the list.")}</p>
-      )}
+      <ShowMore path="/clients" sp={sp} shown={rows.length} limit={limit} total={count ?? 0} />
     </>
   );
 }

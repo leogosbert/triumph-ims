@@ -29,13 +29,14 @@ function docValues(form: FormData): { values?: Record<string, unknown>; error?: 
   const title = str(form, "title");
   if (title.length < 2) return { error: "Give the document a name." };
   const remind = Math.round(toNumber(str(form, "remind_days")) ?? 30);
+  if (Number.isNaN(remind)) return { error: "The days of notice must be a number." };
   const values: Record<string, unknown> = {
     title,
     kind: str(form, "kind") || "other",
     reference: optional(form, "reference"),
     issued_on: optional(form, "issued_on"),
     expires_on: optional(form, "expires_on"),
-    remind_days: Number.isNaN(remind) ? 30 : Math.min(Math.max(remind, 0), 180),
+    remind_days: Math.min(Math.max(remind, 0), 180),
     notes: optional(form, "notes"),
   };
   for (const k of LINKS) if (form.has(k)) values[k] = optional(form, k);

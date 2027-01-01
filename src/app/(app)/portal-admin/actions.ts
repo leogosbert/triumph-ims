@@ -2,17 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formatDate } from "@/lib/format";
 import { getAppContext } from "@/lib/context";
 import { str, choice, LOST_CHOICE } from "@/lib/format";
 import { friendlyError, withNotice } from "@/lib/messages";
 import { portalLoginUrl, sendPortalEmail } from "@/lib/portal/server";
 import { siteUrl } from "@/lib/supabase/env";
+import { safePath } from "@/lib/safePath";
 
 /** Only paths inside the app (the form says where to come back to). */
-const backTo = (form: FormData, fallback: string) => {
-  const b = str(form, "back");
-  return b.startsWith("/") && !b.startsWith("//") ? b : fallback;
-};
+const backTo = (form: FormData, fallback: string) => safePath(str(form, "back"), fallback);
 
 /** Management invites a client's or supplier's contact to the portal and emails them the sign-in page. */
 export async function inviteToPortal(form: FormData) {
@@ -84,7 +83,7 @@ export async function decideBankChange(form: FormData) {
   const { data, error } = await supabase.rpc("portal_decide_bank_change", { p_id: id, p_approve: approve, p_note: str(form, "note") || null });
   if (error || !data) redirect(withNotice(back, { error: friendlyError(error?.message) }));
   const r = data as { supplier: string | null; status: string; note: string | null; emails: string[] };
-  await Promise.all(
+  const mails = await Promise.all(
     (r.emails ?? []).map((to) =>
       sendPortalEmail({
         to,
@@ -98,7 +97,8 @@ export async function decideBankChange(form: FormData) {
     ),
   );
   revalidatePath("/portal-admin");
-  redirect(withNotice(back, { msg: approve ? "Bank details approved. The supplier was told." : "Bank details rejected. The supplier was told." }));
+  const told = mails.some((m) => m.ok);
+  redirect(withNotice(back, { msg: `Bank details ${approve ? "approved" : "rejected"}. ${told ? "The supplier was told by email." : "The email to the supplier was not sent: tell them yourself."}` }));
 }
 
 /** Finance checks a document from the supplier portal: make a bill, mark it checked, or send it back. */
@@ -148,6 +148,7 @@ export async function sendRfqViaPortal(form: FormData) {
   const { data: rfq } = await supabase.from("supplier_rfqs").select("number, title, due_on").eq("id", id).eq("company_id", company.id).maybeSingle();
   let sent = 0;
   const missing: string[] = [];
+  const failed: string[] = [];
   for (const row of list) {
     if (row.recipients.length === 0) missing.push(row.supplier);
     for (const p of row.recipients) {
@@ -157,15 +158,17 @@ export async function sendRfqViaPortal(form: FormData) {
         subject: `Request for prices ${rfq?.number ?? ""} from ${company.name}`.replace(/\s+/g, " "),
         lines: [
           `Hello ${p.name.split(/\s+/)[0]},`,
-          `${company.name} asks ${row.supplier} for prices${rfq?.title ? ` for ${rfq.title}` : ""}.${rfq?.due_on ? ` Please answer by ${rfq.due_on}.` : ""}`,
+          `${company.name} asks ${row.supplier} for prices${rfq?.title ? ` for ${rfq.title}` : ""}.${rfq?.due_on ? ` Please answer by ${formatDate(rfq.due_on)}.` : ""}`,
           "Enter your prices, lead time and validity on the supplier portal, and attach your quotation if you like.",
         ],
         button: { label: "Answer on the portal", url: `${siteUrl()}/portal/rfqs/${row.srfq_supplier_id}` },
       });
       if (r.ok) sent += 1;
+      else failed.push(p.email);
     }
   }
   const parts = [`Sent to ${sent} portal contact${sent === 1 ? "" : "s"}.`];
+  if (failed.length) parts.push(`The email could not be sent to ${failed.join(", ")}.`);
   if (missing.length) parts.push(`No portal access yet: ${missing.join(", ")}. Invite them from the supplier page.`);
   redirect(withNotice(back, sent > 0 ? { msg: parts.join(" ") } : { error: list.length === 0 ? "No supplier is waiting to answer." : parts.join(" ") }));
 }

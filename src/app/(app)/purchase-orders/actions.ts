@@ -6,7 +6,7 @@ import { getAppContext } from "@/lib/context";
 import { kickOutbox } from "@/lib/outbox";
 import { toNumber } from "@/lib/fields";
 import { optional, str, choice, LOST_CHOICE } from "@/lib/format";
-import { friendlyError, withNotice } from "@/lib/messages";
+import { friendlyError, withNotice, currencyChanged } from "@/lib/messages";
 
 function done(id: string, msg: string, anchor = ""): never {
   revalidatePath("/purchase-orders");
@@ -48,6 +48,7 @@ export async function savePoHeader(form: FormData) {
   if (rate === null || Number.isNaN(rate) || rate <= 0) fail(id, "Exchange rate must be more than zero.", "#details");
   if (Number.isNaN(freight) || freight < 0) fail(id, "Freight must be zero or more.", "#details");
   if (vat === null || Number.isNaN(vat) || vat < 0 || vat > 100) fail(id, "VAT must be between 0 and 100.", "#details");
+  const { data: before } = await supabase.from("purchase_orders").select("currency").eq("id", id).maybeSingle();
   const { data, error } = await supabase
     .from("purchase_orders")
     .update({
@@ -69,7 +70,7 @@ export async function savePoHeader(form: FormData) {
     .eq("company_id", company.id)
     .select("id");
   if (error || !data?.length) fail(id, error?.message ?? "0 rows", "#details");
-  done(id, "Purchase order details saved.", "#details");
+  done(id, before && before.currency !== currency ? currencyChanged(before.currency, currency) : "Purchase order details saved.", "#details");
 }
 
 export async function addPoLine(form: FormData) {
@@ -188,6 +189,17 @@ export async function cancelPo(form: FormData) {
   const { error } = await supabase.rpc("cancel_purchase_order", { p_id: id });
   if (error) fail(id, error.message);
   done(id, "Purchase order cancelled.");
+}
+
+/** The supplier will not send the rest: the order is closed with what has arrived. */
+export async function closePo(form: FormData) {
+  const { supabase } = await getAppContext();
+  const id = str(form, "id");
+  const reason = str(form, "reason");
+  if (!reason) fail(id, "Say why the rest is not coming.");
+  const { error } = await supabase.rpc("close_purchase_order", { p_id: id, p_reason: reason });
+  if (error) fail(id, error.message);
+  done(id, "Order closed. What did not arrive is no longer counted as on the way.");
 }
 
 /** Direct supply: the supplier delivers straight to the client of the linked quotation. */

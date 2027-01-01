@@ -6,14 +6,11 @@ import { getAppContext } from "@/lib/context";
 import { toNumber } from "@/lib/fields";
 import { optional, str } from "@/lib/format";
 import { friendlyError, withNotice } from "@/lib/messages";
-
-function safePath(p: string) {
-  return p.startsWith("/") && !p.startsWith("//") ? p : "/finance";
-}
+import { safePath } from "@/lib/safePath";
 
 export async function addOrderCost(form: FormData) {
   const { supabase, company } = await getAppContext();
-  const back = safePath(str(form, "back"));
+  const back = safePath(str(form, "back"), "/finance");
   const currency = str(form, "currency") || company.base_currency;
   const amount = toNumber(str(form, "amount"));
   const rate = toNumber(str(form, "exchange_rate"));
@@ -39,7 +36,7 @@ export async function addOrderCost(form: FormData) {
 
 export async function removeOrderCost(form: FormData) {
   const { supabase, company } = await getAppContext();
-  const back = safePath(str(form, "back"));
+  const back = safePath(str(form, "back"), "/finance");
   const { data, error } = await supabase.from("order_costs").delete().eq("id", str(form, "id")).eq("company_id", company.id).select("id");
   if (error || !data?.length) redirect(withNotice(back, { error: friendlyError(error?.message ?? "0 rows") }));
   revalidatePath(back.split("#")[0]);

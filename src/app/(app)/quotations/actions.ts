@@ -6,7 +6,7 @@ import { getAppContext } from "@/lib/context";
 import { kickOutbox } from "@/lib/outbox";
 import { toNumber } from "@/lib/fields";
 import { optional, str, choice, LOST_CHOICE } from "@/lib/format";
-import { friendlyError, withNotice } from "@/lib/messages";
+import { friendlyError, withNotice, currencyChanged } from "@/lib/messages";
 
 function back(id: string, anchor = "") {
   return `/quotations/${id}${anchor}`;
@@ -38,9 +38,10 @@ export async function saveQuoteHeader(form: FormData) {
   const id = str(form, "id");
   const rate = toNumber(str(form, "exchange_rate"));
   const vat = toNumber(str(form, "vat_rate"));
-  if (rate === null || Number.isNaN(rate) || rate <= 0) fail(id, "Exchange rate must be more than zero.", "#details");
-  if (vat === null || Number.isNaN(vat) || vat < 0 || vat > 100) fail(id, "VAT rate must be between 0 and 100.", "#details");
   const currency = str(form, "currency");
+  if (currency !== company.base_currency && (rate === null || Number.isNaN(rate) || rate <= 0)) fail(id, "Exchange rate must be more than zero.", "#details");
+  if (vat === null || Number.isNaN(vat) || vat < 0 || vat > 100) fail(id, "VAT rate must be between 0 and 100.", "#details");
+  const { data: before } = await supabase.from("quotations").select("currency").eq("id", id).maybeSingle();
   const { data, error } = await supabase
     .from("quotations")
     .update({
@@ -61,7 +62,7 @@ export async function saveQuoteHeader(form: FormData) {
     .eq("company_id", company.id)
     .select("id");
   if (error || !data?.length) fail(id, error?.message ?? "0 rows", "#details");
-  done(id, "Quotation details saved.", "#details");
+  done(id, before && before.currency !== currency ? currencyChanged(before.currency, currency) : "Quotation details saved.", "#details");
 }
 
 export async function addQuoteLine(form: FormData) {

@@ -213,6 +213,7 @@ export async function saveReminderSettings(form: FormData) {
   const channels = form.getAll("channels").filter((c): c is string => typeof c === "string" && ["email", "sms", "whatsapp"].includes(c));
   if (!channels.length) fail(path, "Choose at least one way to send reminders.");
   const minBalance = toNumber(str(form, "min_balance"));
+  if (minBalance !== null && (Number.isNaN(minBalance) || minBalance < 0)) fail(path, "The smallest balance must be a number.");
   const { supabase, company } = await getAppContext();
   const { error } = await supabase.rpc("reminder_save_settings", {
     p_company: company.id,

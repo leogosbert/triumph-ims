@@ -2,7 +2,8 @@ export function formatMoney(amount: number | string | null | undefined, currency
   if (amount === null || amount === undefined || amount === "") return "—";
   const n = typeof amount === "string" ? Number(amount) : amount;
   if (!Number.isFinite(n)) return "—";
-  const decimals = currency === "TZS" ? 0 : 2;
+  // Shillings and francs are used without cents.
+  const decimals = ["TZS", "UGX", "RWF", "BIF", "JPY"].includes(currency) ? 0 : 2;
   return `${currency} ${n.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
 }
 

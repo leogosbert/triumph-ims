@@ -45,6 +45,7 @@ export default async function FinancePage() {
         .select("amount, exchange_rate")
         .eq("company_id", company.id)
         .is("voided_at", null)
+        .neq("method", "credit_note")
         .gte("received_on", m.start)
         .lt("received_on", m.next)
         .limit(5000),
@@ -80,7 +81,21 @@ export default async function FinancePage() {
   const billRows = (bills ?? []) as { total: number; amount_paid: number; exchange_rate: number; due_date: string | null }[];
   const weOwe = billRows.reduce((s, b) => s + openBase(b), 0);
   const dueSoon = billRows.filter((b) => b.due_date && daysOverdue(b.due_date) >= -7).reduce((s, b) => s + openBase(b), 0);
-  const sales = ((issued ?? []) as { subtotal: number; exchange_rate: number }[]).reduce((s, i) => s + n(i.subtotal) * n(i.exchange_rate), 0);
+  const billed = ((issued ?? []) as { subtotal: number; exchange_rate: number }[]).reduce((s, i) => s + n(i.subtotal) * n(i.exchange_rate), 0);
+  // Credit notes against this month's invoices lower the sales, as on the profit and loss page.
+  const { data: credits } = await supabase
+    .from("credit_notes")
+    .select("amount, vat_amount, invoice:invoices!inner(exchange_rate, issue_date)")
+    .eq("company_id", company.id)
+    .neq("status", "cancelled")
+    .gte("invoice.issue_date", m.start)
+    .lt("invoice.issue_date", m.next)
+    .limit(5000);
+  const credited = ((credits ?? []) as unknown as { amount: number; vat_amount: number; invoice: { exchange_rate: number } }[]).reduce(
+    (s, c) => s + (n(c.amount) - n(c.vat_amount)) * n(c.invoice.exchange_rate),
+    0,
+  );
+  const sales = billed - credited;
   const collected = ((paid ?? []) as { amount: number; exchange_rate: number }[]).reduce((s, p) => s + n(p.amount) * n(p.exchange_rate), 0);
   const done = new Set(((invoicedDn ?? []) as { delivery_id: string }[]).map((r) => r.delivery_id));
   const toInvoice = ((delivered ?? []) as { id: string }[]).filter((d) => !done.has(d.id)).length;

@@ -6,7 +6,8 @@ import { getAppContext } from "@/lib/context";
 import { kickOutbox } from "@/lib/outbox";
 import { toNumber, tooLarge } from "@/lib/fields";
 import { optional, str } from "@/lib/format";
-import { friendlyError, withNotice } from "@/lib/messages";
+import { friendlyError, withNotice, currencyChanged } from "@/lib/messages";
+import { safePath } from "@/lib/safePath";
 
 function back(id: string, anchor = "") {
   return `/invoices/${id}${anchor}`;
@@ -28,11 +29,6 @@ function done(id: string, msg: string, anchor = ""): never {
 
 function fail(id: string, error: string, anchor = ""): never {
   redirect(withNotice(back(id, anchor), { error: friendlyError(error) }));
-}
-
-/** Only allow redirects back into the app. */
-function safePath(p: string, fallback: string) {
-  return p.startsWith("/") && !p.startsWith("//") ? p : fallback;
 }
 
 export async function newInvoice(form: FormData) {
@@ -66,6 +62,7 @@ export async function saveInvoiceHeader(form: FormData) {
   if (currency !== company.base_currency && (rate === null || Number.isNaN(rate) || rate <= 0))
     fail(id, "Exchange rate must be more than zero.", "#details");
   if (vat === null || Number.isNaN(vat) || vat < 0 || vat > 100) fail(id, "VAT rate must be between 0 and 100.", "#details");
+  const { data: before } = await supabase.from("invoices").select("currency").eq("id", id).maybeSingle();
   const { data, error } = await supabase
     .from("invoices")
     .update({
@@ -84,7 +81,7 @@ export async function saveInvoiceHeader(form: FormData) {
     .eq("company_id", company.id)
     .select("id");
   if (error || !data?.length) fail(id, error?.message ?? "0 rows", "#details");
-  done(id, "Invoice details saved.", "#details");
+  done(id, before && before.currency !== currency ? currencyChanged(before.currency, currency) : "Invoice details saved.", "#details");
 }
 
 export async function addInvoiceLine(form: FormData) {

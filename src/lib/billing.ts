@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { isMissingSql } from "@/components/suggestions/meta";
 import { formatMoney } from "@/lib/money";
+import { todayTz } from "@/lib/services";
 
 /**
  * LeMoSp's own price book, service requests and billing (what LeMo Tech sells to each company).
@@ -155,7 +156,7 @@ export function priceText(item: PriceItem, currency: "TZS" | "USD", t: (s: strin
   return `${formatMoney(p, currency)} ${t(UNIT_LABEL[item.unit])}`;
 }
 
-export function overdue(inv: Pick<PlatformInvoice, "status" | "due_on">, today = new Date().toISOString().slice(0, 10)) {
+export function overdue(inv: Pick<PlatformInvoice, "status" | "due_on">, today = todayTz()) {
   return inv.status === "issued" && !!inv.due_on && inv.due_on < today;
 }
 

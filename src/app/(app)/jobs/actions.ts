@@ -23,11 +23,14 @@ function money(form: FormData, key: string, path: string, label: string) {
 }
 
 /** The fields shared by the new-job and edit forms. */
-function jobValues(form: FormData, path: string) {
+function jobValues(form: FormData, path: string, base: string) {
   const title = str(form, "title");
   if (title.length < 2) fail(path, "Give the job a short title, e.g. Install water pump.");
   const kind = str(form, "kind");
   const priority = str(form, "priority");
+  const from = fromLocalInput(str(form, "scheduled_for"));
+  const due = fromLocalInput(str(form, "due_by"));
+  if (from && due && due < from) fail(path, "The finish-by time is before the planned time. Check both dates.");
   const assigned = [...new Set(form.getAll("assigned_to").map(String).filter((v) => uuid(v)))];
   return {
     title,
@@ -35,12 +38,12 @@ function jobValues(form: FormData, path: string) {
     priority: priority in JOB_PRIORITIES ? priority : "normal",
     site: optional(form, "site"),
     contact: optional(form, "contact"),
-    scheduled_for: fromLocalInput(str(form, "scheduled_for")),
-    due_by: fromLocalInput(str(form, "due_by")),
+    scheduled_for: from,
+    due_by: due,
     assigned_to: assigned,
     description: optional(form, "description"),
     price: money(form, "price", path, "The agreed price"),
-    currency: /^[A-Z]{3}$/.test(str(form, "currency")) ? str(form, "currency") : "TZS",
+    currency: /^[A-Z]{3}$/.test(str(form, "currency")) ? str(form, "currency") : base,
     warehouse_id: uuid(optional(form, "warehouse_id")),
     equipment_id: uuid(optional(form, "equipment_id")),
     project_id: uuid(optional(form, "project_id")),
@@ -53,7 +56,7 @@ export async function createJob(form: FormData) {
   if (!canPlanService(roles)) fail(path, "Only management, sales and warehouse can create jobs.");
   const client = uuid(optional(form, "client_id"));
   if (!client) fail(path, "Choose the client.");
-  const values = jobValues(form, path);
+  const values = jobValues(form, path, company.base_currency);
   const checklist = checklistFromText(str(form, "checklist")).map((text) => ({ text, done: false }));
   const { data, error } = await supabase
     .from("service_jobs")
@@ -77,7 +80,7 @@ export async function saveJob(form: FormData) {
   const path = `/jobs/${id}#details`;
   const { supabase, company, roles } = await getAppContext();
   if (!canPlanService(roles)) fail(path, "Only management, sales and warehouse can change jobs.");
-  const values = jobValues(form, path);
+  const values = jobValues(form, path, company.base_currency);
   const { data, error } = await supabase.from("service_jobs").update(values).eq("id", id).eq("company_id", company.id).select("id");
   if (error || !data?.length) fail(path, error?.message ?? "0 rows");
   revalidatePath("/jobs");
@@ -135,7 +138,15 @@ export async function addJobLine(form: FormData) {
     if (!p) fail(path, "That item was not found.");
     description ||= p.name;
     unit ||= p.unit;
-    if (price === null) price = p.selling_price ?? 0;
+    if (price === null) {
+      price = Number(p.selling_price ?? 0);
+      const { data: job } = await supabase.from("service_jobs").select("currency").eq("id", id).maybeSingle();
+      if (price > 0 && job && job.currency !== company.base_currency) {
+        const { data: fx } = await supabase.from("exchange_rates").select("rate").eq("company_id", company.id).eq("currency", job.currency).maybeSingle();
+        if (!fx) fail(path, `Set the ${job.currency} exchange rate first, or type the price in ${job.currency}.`);
+        price = Math.round((price / Number(fx.rate)) * 100) / 100;
+      }
+    }
     cost = c?.last_cost ?? null;
   }
   if (!description) fail(path, "Choose an item or describe the work.");

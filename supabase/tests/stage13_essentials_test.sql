@@ -272,7 +272,7 @@ select public.run_company_alerts(:'cid');
 select tests.check((select count(*) from public.notifications where kind = 'invoice_due' and link like '/invoices/' || :'inv2' || '%') = 2,
                    'finance and management told the invoice is due soon');
 set ims.status_change = 'on';
-update public.invoices set due_date = current_date - 12 where id = :'inv2';
+update public.invoices set issue_date = current_date - 50, due_date = current_date - 12 where id = :'inv2';
 reset ims.status_change;
 select public.run_company_alerts(:'cid');
 select tests.check((select count(*) from public.notifications where kind = 'invoice_overdue' and dedupe_key = 'inv-od-' || :'inv2' || '-11') = 2,

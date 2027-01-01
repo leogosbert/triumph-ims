@@ -20,7 +20,7 @@ function amount(form: FormData, key: string, path: string): number | null {
   return v;
 }
 
-function projectValues(form: FormData, path: string) {
+function projectValues(form: FormData, path: string, base: string) {
   const billing = str(form, "billing");
   const name = str(form, "name");
   if (name.length < 2) fail(path, "Enter the project name.");
@@ -34,7 +34,7 @@ function projectValues(form: FormData, path: string) {
     budget_amount: amount(form, "budget_amount", path),
     budget_hours: amount(form, "budget_hours", path),
     default_rate: amount(form, "default_rate", path),
-    currency: (str(form, "currency") || "TZS").toUpperCase(),
+    currency: (str(form, "currency") || base).toUpperCase(),
     starts_on: starts,
     ends_on: ends,
     manager_id: optional(form, "manager_id"),
@@ -45,7 +45,7 @@ export async function createProject(form: FormData) {
   const path = "/projects/new";
   const { supabase, company, roles } = await getAppContext();
   if (!canKeepProjects(roles)) fail(path, "You don't have permission to do that.");
-  const values = projectValues(form, path);
+  const values = projectValues(form, path, company.base_currency);
   const clientId = str(form, "client_id");
   if (!clientId) fail(path, "Choose the client.");
   const { data, error } = await supabase
@@ -63,7 +63,7 @@ export async function saveProject(form: FormData) {
   const path = `/projects/${id}`;
   const { supabase, company, roles } = await getAppContext();
   if (!canKeepProjects(roles)) fail(path, "You don't have permission to do that.");
-  const values = projectValues(form, path);
+  const values = projectValues(form, path, company.base_currency);
   const status = str(form, "status");
   const { data, error } = await supabase
     .from("projects")

@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { getAppContext, noAccess } from "@/lib/context";
 import { formatDate } from "@/lib/format";
 import { readNotice, type SearchParams } from "@/lib/messages";
 import { formatMoney } from "@/lib/money";
-import { cleanSearch, LIST_LIMIT } from "@/lib/records";
+import { cleanSearch, listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { QUOTE_STATUS, quoteNo, StatusBadge, todayTz } from "@/lib/sales";
 import { OrderProgressMini } from "@/components/OrderProgress";
@@ -53,6 +54,7 @@ type Row = {
 export default async function QuotationsPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0];
   const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
@@ -68,7 +70,7 @@ export default async function QuotationsPage({ searchParams }: { searchParams: S
     .eq("company_id", company.id)
     .neq("status", "superseded")
     .order(sort.opt.col ?? "created_at", { ascending: sort.opt.col ? sort.ascending : false, nullsFirst: false })
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (sort.opt.col && sort.key !== "newest") query = query.order("created_at", { ascending: false });
   if (tab.statuses.length) query = query.in("status", tab.statuses);
   if (tab.key === "mine") query = query.eq("created_by", user.id);
@@ -147,7 +149,7 @@ export default async function QuotationsPage({ searchParams }: { searchParams: S
         </ul>
         </>
       )}
-      {(count ?? 0) > LIST_LIMIT && <p className="muted small">{tr("Showing the first")}{" "}{LIST_LIMIT}.</p>}
+      <ShowMore path="/quotations" sp={sp} shown={rows.length} limit={limit} total={count ?? 0} />
     </>
   );
 }

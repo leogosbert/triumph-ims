@@ -81,10 +81,10 @@ export async function saveTeamRate(form: FormData) {
     .eq("user_id", userId)
     .maybeSingle();
   if (readError) fail(path, readError.message);
-  const { error } = existing
-    ? await supabase.from("team_rates").update(values).eq("company_id", company.id).eq("user_id", userId)
-    : await supabase.from("team_rates").insert({ company_id: company.id, user_id: userId, ...values });
-  if (error) fail(path, error.message);
+  const { data: changed, error } = existing
+    ? await supabase.from("team_rates").update(values).eq("company_id", company.id).eq("user_id", userId).select("user_id")
+    : await supabase.from("team_rates").insert({ company_id: company.id, user_id: userId, ...values }).select("user_id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   revalidatePath(path);
   redirect(withNotice(path, { msg: "Rates saved. New hours use them; hours already recorded keep their rate." }));
 }

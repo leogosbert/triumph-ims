@@ -3,6 +3,7 @@ import { AI_TIMEOUT_MS, aiReady, callClaude } from "@/lib/ai/claude";
 import { checkTenderReading, TENDER_SCHEMA, TENDER_SYSTEM, tenderInstruction } from "./tenderAi";
 import { scoreTender, type MatchContext } from "./tenderMatch";
 import { extractTenderRules, mergeFields, type TenderFields } from "./tenderText";
+import { todayTz } from "@/lib/services";
 
 /**
  * Reading one notice: AI when allowed (within the time limit), the rules otherwise or to fill gaps,
@@ -63,7 +64,7 @@ export async function readTender(
       content: [
         {
           type: "text",
-          text: `${tenderInstruction(ctx.today ?? new Date().toISOString().slice(0, 10), { name: ctx.company ?? "the company", keywords: ctx.settings.keywords, categories: [...ctx.settings.categories, ...ctx.product_categories] })}\n\n<notice>\n${notice.title ? `${notice.title}\n\n` : ""}${text.slice(0, 12000)}\n</notice>`,
+          text: `${tenderInstruction(ctx.today ?? todayTz(), { name: ctx.company ?? "the company", keywords: ctx.settings.keywords, categories: [...ctx.settings.categories, ...ctx.product_categories] })}\n\n<notice>\n${notice.title ? `${notice.title}\n\n` : ""}${text.slice(0, 12000)}\n</notice>`,
         },
       ],
       maxTokens: 900,

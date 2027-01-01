@@ -11,6 +11,7 @@
     "test:money": "tsx --test scripts/test-money.ts",
     "test:applock": "tsx --test scripts/test-applock.ts",
     "test:signed-in": "tsx --test scripts/test-signed-in.ts",
+    "test:rows": "tsx --test scripts/test-rows.ts",
     "test:demo": "tsx --test scripts/test-demo.ts"
   },
   "dependencies": {

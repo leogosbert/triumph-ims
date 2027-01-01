@@ -20,6 +20,7 @@ import { quoteNo, StatusBadge, todayTz } from "@/lib/sales";
 import {
   addPoLine,
   cancelPo,
+  closePo,
   recordDirectSupply,
   setPoDirect,
   confirmPo,
@@ -604,6 +605,21 @@ export default async function PurchaseOrderPage({ params, searchParams }: { para
           </fieldset>
         </form>
       </section>
+
+      {po.status === "closed" && po.close_note && <p className="small muted">{tr("Closed before everything arrived:")} {po.close_note}</p>}
+
+      {canEdit && po.status === "partially_received" && (
+        <form action={closePo} className="card">
+          <h2>{tr("The rest is not coming?")}</h2>
+          <p className="small muted">{tr("Close the order with what has arrived. The missing goods stop counting as on the way, so they can be ordered again.")}</p>
+          <input type="hidden" name="id" value={po.id} />
+          <div className="field">
+            <label htmlFor="close_reason">{tr("Reason")}</label>
+            <input id="close_reason" name="reason" type="text" required maxLength={500} placeholder={tr("e.g. supplier is out of stock")} />
+          </div>
+          <SubmitButton className="btn btn-block" pendingText={tr("Closing…")}>{tr("Close this order")}</SubmitButton>
+        </form>
+      )}
 
       {canEdit && !["partially_received", "received", "closed", "cancelled"].includes(po.status) && (
         <form action={cancelPo}>

@@ -77,8 +77,8 @@ export async function removeRequisitionLine(form: FormData) {
   const id = str(form, "requisition_id");
   const path = `/requisitions/${id}#items`;
   const { supabase, company } = await getAppContext();
-  const { error } = await supabase.from("requisition_lines").delete().eq("id", str(form, "line_id")).eq("company_id", company.id);
-  if (error) fail(path, error.message);
+  const { data: changed, error } = await supabase.from("requisition_lines").delete().eq("id", str(form, "line_id")).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   refresh(id);
   redirect(path);
 }

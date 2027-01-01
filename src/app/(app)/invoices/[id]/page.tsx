@@ -217,12 +217,12 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
                         {p.reconciled_at && <span className="text-ok" title={tr("checked against the statement")}> ✓</span>}
                       </span>
                     </span>
-                    {!p.voided_at && (
+                    {!p.voided_at && p.method !== "credit_note" && (
                       <a className="btn btn-small" href={`/payments/${p.id}/pdf`} target="_blank" rel="noopener">{tr("Receipt")}</a>
                     )}
                   </div>
                   {p.voided_at && <div className="small text-warn">{tr("Voided:")}{" "}{p.void_reason}</div>}
-                  {!p.voided_at && can(roles, "voidPayments") && (
+                  {!p.voided_at && p.method !== "credit_note" && can(roles, "voidPayments") && (
                     <details className="small">
                       <summary>{tr("Void this payment")}</summary>
                       <form action={voidPayment} className="inline-form" style={{ marginTop: 6 }}>

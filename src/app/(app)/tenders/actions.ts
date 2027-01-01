@@ -96,8 +96,8 @@ export async function setTenderStatus(form: FormData) {
   const price = money(form, "our_price");
   if (price === "bad") fail(path, "Amounts must be numbers.");
   if (price !== null) {
-    const { error } = await supabase.from("tenders").update({ our_price: price }).eq("id", id).eq("company_id", company.id);
-    if (error) fail(path, error.message);
+    const { data: changed, error } = await supabase.from("tenders").update({ our_price: price }).eq("id", id).eq("company_id", company.id).select("id");
+    if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   }
   const winning = money(form, "winning_price");
   if (winning === "bad") fail(path, "Amounts must be numbers.");
@@ -141,8 +141,8 @@ export async function removeTask(form: FormData) {
   const tender = str(form, "tender_id");
   const path = `/tenders/${tender}#checklist`;
   const { supabase, company } = await getAppContext();
-  const { error } = await supabase.from("tender_tasks").delete().eq("id", str(form, "task_id")).eq("company_id", company.id);
-  if (error) fail(path, error.message);
+  const { data: changed, error } = await supabase.from("tender_tasks").delete().eq("id", str(form, "task_id")).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   refresh(tender);
   redirect(path);
 }

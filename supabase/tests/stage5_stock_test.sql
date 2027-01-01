@@ -59,8 +59,8 @@ select tests.login('w5@s.test'); set role authenticated;
 select tests.blocked(format('select public.receive_goods(%L, %L, null, null, null, %L)', :'po', :'main',
   json_build_array(json_build_object('po_line_id', :'pl_oil', 'quantity', 11))::text), 'cannot receive more than ordered');
 select public.receive_goods(:'po', :'main', null, 'DN-778', 'First lot', jsonb_build_array(
-  jsonb_build_object('po_line_id', :'pl_oil', 'quantity', 4, 'batch_no', 'B1', 'expiry_date', '2027-01-31'),
-  jsonb_build_object('po_line_id', :'pl_oil', 'quantity', 3, 'batch_no', 'B2', 'expiry_date', '2026-12-31'),
+  jsonb_build_object('po_line_id', :'pl_oil', 'quantity', 4, 'batch_no', 'B1', 'expiry_date', (current_date + 90)::text),
+  jsonb_build_object('po_line_id', :'pl_oil', 'quantity', 3, 'batch_no', 'B2', 'expiry_date', (current_date + 60)::text),
   jsonb_build_object('po_line_id', :'pl_flt', 'quantity', 20, 'condition', 'good'))) as grn1 \gset
 select tests.check((select number from public.goods_receipts where id = :'grn1') like 'GRN-____-0001', 'GRN gets a number');
 select tests.check((select status from public.purchase_orders where id = :'po') = 'partially_received', 'PO partly received');
@@ -83,7 +83,7 @@ reset role;
 select tests.login('w5@s.test'); set role authenticated;
 select tests.blocked(format('select public.adjust_stock(%L, %L, %L, -50, %L, null, %L)', :'cid', :'oil', :'main', 'B1', 'count'), 'cannot remove more than is in the batch');
 select tests.blocked(format('select public.adjust_stock(%L, %L, %L, 2, %L, null, %L)', :'cid', :'oil', :'main', 'B9', ''), 'adjustment needs a reason');
-select public.adjust_stock(:'cid', :'oil', :'geita', 2, 'B0', '2026-11-30', 'Opening balance');
+select public.adjust_stock(:'cid', :'oil', :'geita', 2, 'B0', current_date + 30, 'Opening balance');
 select tests.check((select quantity from public.stock_on_hand where product_id = :'oil' and warehouse_id = :'geita') = 2, 'opening balance in the second store');
 reset role;
 

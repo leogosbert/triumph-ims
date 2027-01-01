@@ -90,12 +90,12 @@ export async function setContractPrice(form: FormData) {
   if (price === null || Number.isNaN(price) || price < 0) fail(path, "Enter the agreed price.");
   const { supabase, company } = await getAppContext();
   const { data: existing } = await supabase.from("contract_prices").select("id").eq("contract_id", contract).eq("product_id", product).maybeSingle();
-  const { error } = existing
-    ? await supabase.from("contract_prices").update({ unit_price: price, notes: optional(form, "notes") }).eq("id", existing.id)
+  const { data: changed, error } = existing
+    ? await supabase.from("contract_prices").update({ unit_price: price, notes: optional(form, "notes") }).eq("id", existing.id).select("id")
     : await supabase
         .from("contract_prices")
-        .insert({ company_id: company.id, contract_id: contract, product_id: product, unit_price: price, notes: optional(form, "notes") });
-  if (error) fail(path, error.message);
+        .insert({ company_id: company.id, contract_id: contract, product_id: product, unit_price: price, notes: optional(form, "notes") }).select("id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   refresh(contract);
   redirect(withNotice(path, { msg: existing ? "Price changed." : "Price added." }));
 }
@@ -104,8 +104,8 @@ export async function removeContractPrice(form: FormData) {
   const contract = str(form, "contract_id");
   const path = `/contracts/${contract}#prices`;
   const { supabase, company } = await getAppContext();
-  const { error } = await supabase.from("contract_prices").delete().eq("id", str(form, "id")).eq("company_id", company.id);
-  if (error) fail(path, error.message);
+  const { data: changed, error } = await supabase.from("contract_prices").delete().eq("id", str(form, "id")).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(path, error?.message ?? "0 rows");
   refresh(contract);
   redirect(withNotice(path, { msg: "Price removed." }));
 }

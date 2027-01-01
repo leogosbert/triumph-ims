@@ -29,10 +29,12 @@ export async function createSupplierRfq(form: FormData) {
   const due = optional(form, "due_on");
   const location = optional(form, "delivery_location");
   if (title || due || location) {
-    await supabase
+    const { error: headerError } = await supabase
       .from("supplier_rfqs")
       .update({ ...(title ? { title } : {}), ...(due ? { due_on: due } : {}), ...(location ? { delivery_location: location } : {}) })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("company_id", company.id);
+    if (headerError) fail(`/supplier-rfqs/${id}`, `The supplier RFQ was created, but its title, date or place was not saved. ${friendlyError(headerError.message)}`);
   }
   done(`/supplier-rfqs/${id}`, quotation || rfq ? "Supplier RFQ created with the items. Now add the suppliers to ask." : "Supplier RFQ created. Add the items and suppliers.");
 }
@@ -138,12 +140,12 @@ export async function setDeclined(form: FormData) {
   const { supabase, company } = await getAppContext();
   const id = str(form, "srfq_id");
   const declined = str(form, "declined") === "true";
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("supplier_rfq_suppliers")
     .update({ status: declined ? "declined" : "invited" })
     .eq("id", str(form, "invite_id"))
-    .eq("company_id", company.id);
-  if (error) fail(`/supplier-rfqs/${id}#suppliers`, error.message);
+    .eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(`/supplier-rfqs/${id}#suppliers`, error?.message ?? "0 rows");
   done(`/supplier-rfqs/${id}#suppliers`, declined ? "Marked as declined." : "Marked as waiting for price.");
 }
 
@@ -170,7 +172,7 @@ export async function saveSupplierQuote(form: FormData) {
   }
   const anyPrice = prices.some((p) => p.unit_price !== null);
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("supplier_rfq_suppliers")
     .update({
       currency,
@@ -186,8 +188,8 @@ export async function saveSupplierQuote(form: FormData) {
       status: anyPrice ? "quoted" : "invited",
     })
     .eq("id", inviteId)
-    .eq("company_id", company.id);
-  if (error) fail(back, error.message);
+    .eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(back, error?.message ?? "0 rows");
 
   if (prices.length) {
     const { error: e2 } = await supabase.from("supplier_quote_lines").upsert(
@@ -211,7 +213,7 @@ export async function awardSupplier(form: FormData) {
 export async function cancelSrfq(form: FormData) {
   const { supabase, company } = await getAppContext();
   const id = str(form, "id");
-  const { error } = await supabase.from("supplier_rfqs").update({ status: "cancelled" }).eq("id", id).eq("company_id", company.id);
-  if (error) fail(`/supplier-rfqs/${id}`, error.message);
+  const { data: changed, error } = await supabase.from("supplier_rfqs").update({ status: "cancelled" }).eq("id", id).eq("company_id", company.id).select("id");
+  if (error || !changed?.length) fail(`/supplier-rfqs/${id}`, error?.message ?? "0 rows");
   done(`/supplier-rfqs/${id}`, "Supplier RFQ cancelled.");
 }

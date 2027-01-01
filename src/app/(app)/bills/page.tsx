@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ShowMore";
 import { EmptyState } from "@/components/EmptyState";
 import { primeLang, tr } from "@/lib/tr";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { BILL_STATUS, daysOverdue, n, shownStatus } from "@/lib/finance";
 import { formatDate } from "@/lib/format";
 import { readNotice, type SearchParams } from "@/lib/messages";
 import { formatMoney } from "@/lib/money";
-import { LIST_LIMIT } from "@/lib/records";
+import { listLimit } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { StatusBadge, todayTz } from "@/lib/sales";
 import { BackLink } from "@/components/BackLink";
@@ -52,6 +53,7 @@ type Row = {
 export default async function BillsPage({ searchParams }: { searchParams: SearchParams }) {
   await primeLang();
   const sp = (await searchParams) ?? {};
+  const limit = listLimit(sp);
   const notice = await readNotice(searchParams);
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0];
   const { supabase, company, roles } = await getAppContext();
@@ -63,7 +65,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Search
     .from("supplier_bills")
     .select("id, number, supplier_invoice_no, status, bill_date, due_date, currency, total, amount_paid, supplier:suppliers(name)")
     .eq("company_id", company.id)
-    .limit(LIST_LIMIT);
+    .limit(limit);
   if (tab.key === "open") q = q.in("status", ["open", "partly_paid"]);
   else if (tab.key === "overdue") q = q.in("status", ["open", "partly_paid"]).lt("due_date", todayTz());
   else if (tab.key === "week") q = q.in("status", ["open", "partly_paid"]).gte("due_date", week.from).lte("due_date", week.to);
@@ -131,6 +133,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Search
           })}
         </ul>
       )}
+      <ShowMore path="/bills" sp={sp} shown={rows.length} limit={limit} />
     </>
   );
 }

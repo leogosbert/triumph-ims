@@ -6,6 +6,7 @@ import { getAppContext } from "@/lib/context";
 import { toNumber } from "@/lib/fields";
 import { optional, str } from "@/lib/format";
 import { friendlyError, withNotice } from "@/lib/messages";
+import { safePath } from "@/lib/safePath";
 
 function refresh(id?: string, clientId?: string | null) {
   revalidatePath("/crm");
@@ -32,7 +33,7 @@ function oppValues(form: FormData): { values?: Record<string, unknown>; error?: 
     prospect_name: client ? null : prospect,
     contact_name: optional(form, "contact_name"),
     contact_phone: optional(form, "contact_phone"),
-    contact_email: optional(form, "contact_email"),
+    contact_email: optional(form, "contact_email")?.toLowerCase() ?? null,
     source: str(form, "source") || "other",
     value,
     currency: str(form, "currency") || "TZS",
@@ -128,7 +129,7 @@ export async function quoteOpportunity(form: FormData) {
 
 /** Log a call, visit or message (on an opportunity or straight on a client). */
 export async function logActivity(form: FormData) {
-  const back = str(form, "back") || "/crm";
+  const back = safePath(str(form, "back"), "/crm");
   const opportunity = optional(form, "opportunity_id");
   const client = optional(form, "client_id");
   const summary = str(form, "summary");

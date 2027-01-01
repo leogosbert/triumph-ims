@@ -143,15 +143,17 @@ export const MAX_AMOUNT = 1e15;
  * number, or an absurd amount above MAX_AMOUNT (either sign), is NaN, so every form refuses it.
  */
 export function toNumber(raw: string): number | null {
-  const cleaned = raw.replace(/[,\s]/g, "").replace(/^TZS|^USD/i, "");
-  if (cleaned === "") return null;
-  const n = Number(cleaned);
+  const text = raw.replace(/\s/g, "").replace(/^(TZS|TSh|USD)/i, "");
+  if (text === "") return null;
+  // A comma only separates thousands: "12,50" is refused instead of being read as 1,250, and so are "1e5" and "0x10".
+  if (!/^[+-]?(\d{1,3}(,\d{3})+|\d*)(\.\d*)?$/.test(text) || !/\d/.test(text)) return NaN;
+  const n = Number(text.replace(/,/g, ""));
   return Number.isFinite(n) && Math.abs(n) <= MAX_AMOUNT ? n : NaN;
 }
 
 /** True when the text is a number, but one larger than any form accepts. */
 export function tooLarge(raw: string): boolean {
-  const n = Number(raw.replace(/[,\s]/g, "").replace(/^TZS|^USD/i, ""));
+  const n = Number(raw.replace(/[,\s]/g, "").replace(/^(TZS|TSh|USD)/i, ""));
   return raw.trim() !== "" && !Number.isNaN(n) && Math.abs(n) > MAX_AMOUNT;
 }
 

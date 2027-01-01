@@ -50,11 +50,12 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
     .lt("received_on", m.next)
     .order(sort.opt.col ?? "received_on", { ascending: sort.opt.col ? sort.ascending : false })
     .order("received_on", { ascending: false })
-    .limit(500);
+    .limit(5000);
   if (error) throw new Error(error.message);
   const loaded = (data ?? []) as unknown as Row[];
   const rows = sort.key === "client" ? sortRows(loaded, (r) => r.client?.name, sort.dir) : loaded;
-  const total = rows.filter((r) => !r.voided_at).reduce((s, r) => s + n(r.amount) * n(r.exchange_rate), 0);
+  const money = rows.filter((r) => !r.voided_at && r.method !== "credit_note"); // a credit note lowers the debt, no money came in
+  const total = money.reduce((s, r) => s + n(r.amount) * n(r.exchange_rate), 0);
 
   return (
     <>
@@ -73,7 +74,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
           <div className="l">{tr("Collected in")}{" "}{tr(String(m.label ?? ""))}</div>
         </div>
         <div className="stat">
-          <div className="n">{rows.filter((r) => !r.voided_at).length}</div>
+          <div className="n">{money.length}</div>
           <div className="l">{tr("Payments")}</div>
         </div>
       </div>

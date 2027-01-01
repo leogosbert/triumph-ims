@@ -2465,7 +2465,7 @@ export const SETUP: Playbook = {
           ],
           who: "Everyone",
           scales: "all",
-          tip: "When LeMo Tech has set up your company's own brand, the installed app carries your company's name and icon, for example TRIUMPH, and opens with your logo and Powered by LeMoSp. Otherwise it is LeMoSp.",
+          tip: "When LeMo Tech has set up your company's own brand, the installed app carries your company's name and icon, and opens with your logo and Powered by LeMoSp. Otherwise it is LeMoSp.",
           example: {
             kind: "Install app",
             title: "Android · Chrome",

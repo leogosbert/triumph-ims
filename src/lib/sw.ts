@@ -2672,7 +2672,7 @@ export const SW: Record<string, string> = {
   "e.g. Stock of hydraulic oil for Q4": "mf. Stoku ya hydraulic oil kwa Q4",
   "e.g. T 123 ABC": "mf. T 123 ABC",
   "e.g. TRA duty, agent invoice no.": "mf. ushuru wa TRA, namba ya ankara ya wakala",
-  "e.g. TRIUMPH General Suppliers Ltd": "mf. TRIUMPH General Suppliers Ltd",
+  "e.g. Kilimanjaro Supplies Ltd": "mf. Kilimanjaro Supplies Ltd",
   "e.g. client wants SKF only": "mf. mteja anataka SKF tu",
   "e.g. offers FAG instead of SKF; price excludes CoA": "mf. anatoa FAG badala ya SKF; bei haijumuishi CoA",
   "e.g. site closed, client refused": "mf. eneo limefungwa, mteja amekataa",

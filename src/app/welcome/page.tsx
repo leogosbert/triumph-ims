@@ -73,7 +73,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Sear
           <form action={createCompany}>
             <div className="field">
               <label htmlFor="name">{tr("Company name")}</label>
-              <input id="name" name="name" type="text" placeholder={tr("e.g. TRIUMPH General Suppliers Ltd")} required />
+              <input id="name" name="name" type="text" placeholder={tr("e.g. Kilimanjaro Supplies Ltd")} required />
             </div>
             <SubmitButton className="btn btn-primary btn-block" pendingText={tr("Setting up…")}>{tr("Create company")}</SubmitButton>
           </form>
